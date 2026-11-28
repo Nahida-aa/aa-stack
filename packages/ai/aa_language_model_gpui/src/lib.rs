@@ -7,11 +7,11 @@ pub mod fake_provider;
 
 pub use aa_language_model_core::*;
 
+use aa_icons::IconName;
 use anyhow::Result;
 use futures::{FutureExt, SinkExt};
 use futures::{StreamExt, channel::mpsc, future::BoxFuture, stream::BoxStream};
 use gpui::{AnyView, App, AsyncApp, BackgroundExecutor, Task, Window};
-use aa_icons::IconName;
 use parking_lot::Mutex;
 use std::sync::Arc;
 
@@ -95,6 +95,16 @@ impl Default for LanguageModelTextStream {
 /// lives on the provider, which is handed the model it should serve and
 /// resolves its own configuration for it by `id`. Find that provider with
 /// [`LanguageModelRegistry::provider_for_model`].
+/// How Zed builds prompt-based compaction requests. Provider-native compaction is unaffected.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum PromptCompactionStrategy {
+    #[default]
+    RebuildPrompt,
+    /// Preserve tools, system instructions, history and reasoning settings while
+    /// disabling tool calls (requires enforced `tool_choice: none`).
+    PreserveRequestPrefix,
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct LanguageModel {
     /// Identifies the model within its provider. Stable across provider
@@ -126,6 +136,9 @@ pub struct LanguageModel {
     /// request. Only meaningful when `supports_thinking` is `true`.
     pub supports_disabling_thinking: bool,
     pub supports_fast_mode: bool,
+    pub supports_ultrafast_mode: bool,
+    /// How prompt-based compaction requests are built for this model.
+    pub prompt_compaction_strategy: PromptCompactionStrategy,
     /// The effort levels that can be used when thinking.
     pub supported_effort_levels: Arc<[LanguageModelEffortLevel]>,
     /// Whether this model supports provider-side automatic context
@@ -204,6 +217,8 @@ impl LanguageModel {
             supports_thinking: false,
             supports_disabling_thinking: true,
             supports_fast_mode: false,
+            supports_ultrafast_mode: false,
+            prompt_compaction_strategy: PromptCompactionStrategy::default(),
             supported_effort_levels: Arc::default(),
             supports_server_side_compaction: false,
             supports_explicit_compaction: false,
@@ -282,6 +297,35 @@ impl LanguageModel {
 
     pub fn supports_fast_mode(&self) -> bool {
         self.supports_fast_mode
+    }
+
+    pub fn supports_speed(&self, speed: Speed) -> bool {
+        match speed {
+            Speed::Standard => true,
+            Speed::Fast => self.supports_fast_mode(),
+            Speed::Ultrafast => self.supports_ultrafast_mode,
+        }
+    }
+
+    /// Whether thinking can be turned off at the selected effort level.
+    pub fn supports_disabling_thinking_at_effort(&self, effort: Option<&str>) -> bool {
+        let effort_level = match effort {
+            Some(effort) => self
+                .supported_effort_levels
+                .iter()
+                .find(|level| level.value.as_ref() == effort),
+            None => self
+                .supported_effort_levels
+                .iter()
+                .find(|level| level.is_default),
+        };
+        effort_level
+            .and_then(|level| level.supports_disabling_thinking)
+            .unwrap_or(self.supports_disabling_thinking)
+    }
+
+    pub fn prompt_compaction_strategy(&self) -> PromptCompactionStrategy {
+        self.prompt_compaction_strategy
     }
 
     pub fn supported_effort_levels(&self) -> Vec<LanguageModelEffortLevel> {
@@ -435,6 +479,7 @@ pub trait LanguageModelClient: 'static {
                                     ..
                                 }) => None,
                                 Ok(LanguageModelCompletionEvent::Compaction(_)) => None,
+                                Ok(LanguageModelCompletionEvent::InputTransformations(_)) => None,
                                 Ok(LanguageModelCompletionEvent::UsageUpdate(token_usage)) => {
                                     *last_token_usage.lock() = token_usage;
                                     None
