@@ -70,9 +70,7 @@ impl Icon {
         theme: &'a AppTheme,
     ) -> Element<'a, Message> {
         let colors = theme.colors();
-        let handle =
-            svg::Handle::from_memory(self.icon.svg_bytes().expect("图标未随 aa_icons 内嵌"));
-        svg::Svg::new(handle)
+        svg::Svg::new(icon_handle(self.icon, self.size))
             .width(Length::Fixed(self.size.pixels()))
             .height(Length::Fixed(self.size.pixels()))
             .style(move |_, _| svg::Style {
@@ -80,4 +78,39 @@ impl Icon {
             })
             .into()
     }
+}
+
+/// 图标的渲染字节，按（图标, 尺寸）做必要的预处理。
+///
+/// 目前只有一条特例：**☰（`Menu`）在 Small(14px)**。menu.svg 是 16 网格，
+/// 直接缩到 14px（×0.875）时三条线（y = 4/8/12）落在 3.5 / 7.0 / 10.5 ——
+/// 中间那条正好压在像素**边界**上，resvg 的抗锯齿把它摊成两个半亮像素，
+/// 上下两条各占一个全亮像素（用户看到的「中间那条暗了」）。修法：viewBox
+/// 平移 0.5、按 1:1 渲染（`viewBox="0.5 0.5 14 14" width=14 height=14`），
+/// 三条线全部落到像素**中心**（3.5 / 7.5 / 11.5）—— 一样粗、一样亮，盒子
+/// 仍是 14px，字形保持 1:1 比例。结果缓存（每帧重建视图，别重复拼字符串）。
+pub(super) fn icon_handle(icon: IconName, size: IconSize) -> svg::Handle {
+    static MENU_SMALL: std::sync::OnceLock<svg::Handle> = std::sync::OnceLock::new();
+    if icon == IconName::Menu && size == IconSize::Small {
+        return MENU_SMALL
+            .get_or_init(|| {
+                let source =
+                    std::str::from_utf8(icon.svg_bytes().expect("菜单图标未随 aa_icons 内嵌"))
+                        .expect("SVG 是 UTF-8");
+                let patched = source
+                    .replace(
+                        "width=\"16\" height=\"16\"",
+                        "width=\"14\" height=\"14\" viewBox=\"0.5 0.5 14 14\"",
+                    )
+                    .into_bytes();
+                assert_ne!(
+                    source.as_bytes(),
+                    patched,
+                    "menu.svg 的形状变了，上面的 viewBox 平移要跟着改"
+                );
+                svg::Handle::from_memory(std::borrow::Cow::Owned(patched))
+            })
+            .clone();
+    }
+    svg::Handle::from_memory(icon.svg_bytes().expect("图标未随 aa_icons 内嵌"))
 }

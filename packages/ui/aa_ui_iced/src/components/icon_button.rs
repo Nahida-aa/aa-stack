@@ -12,7 +12,7 @@ use iced::widget::{button, svg};
 use iced::{Background, Border, Element, Length};
 
 use super::button::{BUTTON_HEIGHT, BUTTON_PADDING_HORIZONTAL};
-use super::icon::IconSize;
+use super::icon::{IconSize, icon_handle};
 
 /// 图标按钮的形态 —— 与上游 `IconButtonShape` 同名。
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -61,8 +61,7 @@ impl<Message: Clone> IconButton<Message> {
         Message: Clone + 'a,
     {
         let colors = theme.colors();
-        let handle =
-            svg::Handle::from_memory(self.icon.svg_bytes().expect("图标未随 aa_icons 内嵌"));
+        let handle = icon_handle(self.icon, self.size);
         let icon_px = self.size.pixels();
 
         let (height, padding) = match self.shape {
