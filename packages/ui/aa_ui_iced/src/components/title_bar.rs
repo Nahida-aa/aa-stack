@@ -285,6 +285,12 @@ pub struct TitleBar<'a, Message> {
     text_size: f32,
     height: Option<f32>,
     window_controls: bool,
+    /// 侧边栏打开时隐藏对应侧的窗口按钮 —— Zed 由 sidebar header 接管那一侧。
+    hide_left_controls: bool,
+    hide_right_controls: bool,
+    /// 全屏时窗口按钮整体不渲染（上游 `PlatformTitleBar::render` 同款：
+    /// `is_fullscreen() || is_simple_fullscreen()` 时左右组都不画）。
+    fullscreen: bool,
     button_layout: Option<WindowButtonLayout>,
     left: Vec<Element<'a, Message>>,
     right: Vec<Element<'a, Message>>,
@@ -301,6 +307,9 @@ impl<'a, Message> TitleBar<'a, Message> {
             text_size: 16.0,
             height: None,
             window_controls: false,
+            hide_left_controls: false,
+            hide_right_controls: false,
+            fullscreen: false,
             button_layout: None,
             left: Vec::new(),
             right: Vec::new(),
@@ -337,12 +346,31 @@ impl<'a, Message> TitleBar<'a, Message> {
         self
     }
 
+    /// 隐藏某侧的窗口按钮（侧边栏打开、由 sidebar header 接管那一侧时用）。
+    /// 与 Zed `show_left/right_controls = !(sidebar.open && side == ...)` 同款。
+    pub fn hide_left_controls(mut self, hide: bool) -> Self {
+        self.hide_left_controls = hide;
+        self
+    }
+
+    pub fn hide_right_controls(mut self, hide: bool) -> Self {
+        self.hide_right_controls = hide;
+        self
+    }
+
     /// 窗口按钮的布局（左/右各一组）。
     ///
     /// 不给则用 [`WindowButtonLayout::linux_default`]（全在右）。宿主可用
     /// [`WindowButtonLayout::read_from_system`] 跟随系统设置 —— 上游是 gpui
     /// 平台层读的（xdg-desktop-portal，带实时变化订阅），iced 侧由宿主显式
     /// 递进来，且只在启动时读一次。
+    /// 是否处于全屏 —— 全屏时窗口按钮整体不渲染（上游同款：全屏没有
+    /// 最小化/最大化/关闭的语义，按钮会盖住内容边缘）。
+    pub fn fullscreen(mut self, fullscreen: bool) -> Self {
+        self.fullscreen = fullscreen;
+        self
+    }
+
     pub fn button_layout(mut self, layout: WindowButtonLayout) -> Self {
         self.button_layout = Some(layout);
         self
@@ -398,11 +426,14 @@ impl<'a, Message> TitleBar<'a, Message> {
         // `gap_3()`/`px_3()`。左组在全部内容之前、右组在最后 —— 与上游
         // render 的左右摆位一致；某侧没配按钮就不画（`controls_group` 返回
         // None），用户把三键都挪去左边时右侧就是空的。
+        // 全屏时左右按钮组整体不渲染 —— 内容 padding 的回退逻辑
+        // （left 8 / right 4）随之自动生效，与上游 pl_2 的回退一致。
+        let show_controls = self.window_controls && !self.fullscreen;
         let (left_controls, right_controls) =
-            match (self.window_controls, self.on_window_control.as_deref()) {
+            match (show_controls, self.on_window_control.as_deref()) {
                 (true, Some(map)) => (
-                    controls_group(self.theme, &layout.left, map),
-                    controls_group(self.theme, &layout.right, map),
+                    (!self.hide_left_controls).then(|| controls_group(self.theme, &layout.left, map)).flatten(),
+                    (!self.hide_right_controls).then(|| controls_group(self.theme, &layout.right, map)).flatten(),
                 ),
                 _ => (None, None),
             };
@@ -465,7 +496,7 @@ impl<'a, Message> TitleBar<'a, Message> {
 ///
 /// 按钮按 [`WindowButtonLayout`] 里给的顺序排，组内间距/内边距照 zed
 /// `LinuxWindowControls` 的 `gap_3()`/`px_3()`。
-fn controls_group<'a, Message: Clone + 'a>(
+pub fn controls_group<'a, Message: Clone + 'a>(
     theme: &'a AppTheme,
     buttons: &[Option<WindowControl>; MAX_BUTTONS_PER_SIDE],
     map: &dyn Fn(WindowControl) -> Message,

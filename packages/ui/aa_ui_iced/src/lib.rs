@@ -19,5 +19,5 @@ pub use components::icon::{Icon, IconSize};
 pub use components::icon_button::{IconButton, IconButtonShape};
 pub use components::label::LabelSize;
 pub use components::title_bar::{
-    TitleBar, WindowButtonLayout, WindowControl, platform_title_bar_height,
+    TitleBar, WindowButtonLayout, WindowControl, controls_group, platform_title_bar_height,
 };
