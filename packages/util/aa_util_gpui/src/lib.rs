@@ -76,9 +76,11 @@ pub use rng::RandomCharIter;
 
 // ---- 第三方 re-exports（保持不变） ----
 
+mod path_compat;
+pub use path_compat::normalize_path;
+
 pub use gpui_util::*;
 pub use path::PathExt;
-pub use path::normalize_path;
 pub use path::rel_path;
 pub use take_until::*;
 #[cfg(any(test, feature = "test-support"))]
@@ -88,3 +90,4 @@ pub use util_macros::{line_endings, path, uri};
 pub use self::shell::{
     get_default_system_shell, get_default_system_shell_preferring_bash, get_system_shell,
 };
+

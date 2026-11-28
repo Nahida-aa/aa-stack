@@ -7,7 +7,7 @@ use crate::{
 use anyhow::anyhow;
 use futures::{FutureExt, channel::mpsc, future::BoxFuture, stream::StreamExt};
 use gpui::{App, AsyncApp, Entity, Task};
-use http_client::Result;
+use anyhow::Result;
 use parking_lot::Mutex;
 use std::collections::VecDeque;
 

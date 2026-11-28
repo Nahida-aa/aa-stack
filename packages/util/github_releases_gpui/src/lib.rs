@@ -6,8 +6,38 @@
 
 pub use aa_github_releases::{
     AssetKind, GitHubLspBinaryVersion, GithubBinaryMetadata, GithubRelease, GithubReleaseAsset,
-    build_asset_url, get_release_by_tag_name, latest_github_release,
+    build_asset_url,
 };
+
+/// zed `github_releases::latest_github_release` 的同签名版本：把 zed 的
+/// `http_client::HttpClient` 适配成 `aa_http_client::HttpClient` 再查询。
+pub async fn latest_github_release(
+    repo_name_with_owner: &str,
+    require_assets: bool,
+    pre_release: bool,
+    http_client: Arc<dyn HttpClient>,
+) -> anyhow::Result<GithubRelease> {
+    aa_github_releases::latest_github_release(
+        repo_name_with_owner,
+        require_assets,
+        pre_release,
+        shared_http_client(http_client),
+    )
+    .await
+}
+
+pub async fn get_release_by_tag_name(
+    repo_name_with_owner: &str,
+    tag: &str,
+    http_client: Arc<dyn HttpClient>,
+) -> anyhow::Result<GithubRelease> {
+    aa_github_releases::get_release_by_tag_name(
+        repo_name_with_owner,
+        tag,
+        shared_http_client(http_client),
+    )
+    .await
+}
 
 use std::{path::Path, sync::Arc};
 
