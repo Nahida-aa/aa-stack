@@ -13,8 +13,9 @@ use aa_component_zed::{Component, ComponentScope, example_group_with_title, sing
 use aa_ui_macros_zed::RegisterComponent;
 use gpui::InteractiveElement;
 use gpui::{
-    AbsoluteLength, Action, AnyElement, App, FocusHandle, Global, IntoElement, KeybindingKeystroke, Keystroke, Modifiers, ParentElement, RenderOnce, SharedString, Window, div, relative, Styled
-, prelude::FluentBuilder
+    AbsoluteLength, Action, AnyElement, App, FocusHandle, Global, IntoElement, KeybindingKeystroke,
+    Keystroke, Modifiers, ParentElement, RenderOnce, SharedString, Styled, Window, div,
+    prelude::FluentBuilder, relative,
 };
 use itertools::Itertools;
 
@@ -791,7 +792,7 @@ impl Component for KeyBinding {
     }
 
     fn preview(_window: &mut Window, _cx: &mut App) -> AnyElement {
-        fn keybinding(input: &str) -> KeyBinding {
+        fn keybinding(input: &'static str) -> KeyBinding {
             let keystrokes: Rc<[KeybindingKeystroke]> = input
                 .split_whitespace()
                 .filter_map(|chunk| Keystroke::parse(chunk).ok())

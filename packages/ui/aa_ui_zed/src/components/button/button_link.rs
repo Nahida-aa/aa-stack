@@ -3,7 +3,10 @@ use aa_icons::IconName;
 use aa_ui_macros_zed::RegisterComponent;
 use gpui::{AnyElement, App, IntoElement, SharedString, Window, prelude::*};
 
-use crate::{ButtonLike, ButtonSize, Color, Icon, IconSize, Label, LabelCommon, LabelSize, h_flex, prelude::*, v_flex};
+use crate::{
+    ButtonLike, ButtonSize, Color, Icon, IconSize, Label, LabelCommon, LabelSize, h_flex,
+    prelude::*, v_flex,
+};
 
 /// A button that takes an underline to look like a regular web link.
 /// It also contains an arrow icon to communicate the link takes you out of Zed.

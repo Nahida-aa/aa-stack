@@ -12,11 +12,17 @@ use std::rc::Rc;
 use aa_icons::IconName;
 use aa_theme_gpui::ActiveTheme;
 use gpui::prelude::FluentBuilder;
-use gpui::{AnyView, App, ClickEvent, DefiniteLength, IntoElement, ParentElement, Rems, RenderOnce, SharedString, Styled, Window, div, relative};
+use gpui::{
+    AnyView, App, ClickEvent, DefiniteLength, IntoElement, ParentElement, Rems, RenderOnce,
+    SharedString, Styled, Window, div, relative,
+};
 
 use crate::components::button::button_like::ButtonLikeRounding;
 use crate::traits::{FixedWidth, Toggleable};
-use crate::{ButtonLike, ButtonSize, ButtonStyle, Color, Icon, IconSize, Label, LabelCommon, LabelSize, TintColor, h_flex, prelude::*, v_flex};
+use crate::{
+    ButtonLike, ButtonSize, ButtonStyle, Color, Icon, IconSize, Label, LabelCommon, LabelSize,
+    TintColor, h_flex, prelude::*, v_flex,
+};
 
 /// The position of a [`ToggleButton`] within a group of buttons.
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]

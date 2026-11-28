@@ -1,7 +1,10 @@
 use crate::{Color, StyledTypography, prelude::*, v_flex};
 use aa_component_zed::{Component, ComponentScope, example_group_with_title, single_example};
 use aa_theme_gpui::ActiveTheme;
-use gpui::{AnyElement, App, Div, FontWeight, IntoElement, ParentElement, Rems, RenderOnce, StyleRefinement, Styled, UnderlineStyle, Window, div, prelude::FluentBuilder, px, relative};
+use gpui::{
+    AnyElement, App, Div, FontWeight, IntoElement, ParentElement, Rems, RenderOnce,
+    StyleRefinement, Styled, UnderlineStyle, Window, div, prelude::FluentBuilder, px, relative,
+};
 use smallvec::SmallVec;
 
 /// Sets the size of a label

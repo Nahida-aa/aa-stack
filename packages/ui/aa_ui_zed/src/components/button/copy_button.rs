@@ -4,10 +4,13 @@ use aa_component_zed::{Component, ComponentScope, example_group, single_example}
 use aa_icons::IconName;
 use aa_ui_macros_zed::RegisterComponent;
 use gpui::{
-    AnyElement, App, ClipboardItem, Context, ElementId, Entity, InteractiveElement, IntoElement, ParentElement, RenderOnce, SharedString, Styled, Window,
+    AnyElement, App, ClipboardItem, Context, ElementId, Entity, InteractiveElement, IntoElement,
+    ParentElement, RenderOnce, SharedString, Styled, Window,
 };
 
-use crate::{Color, IconButton, IconSize, Label, LabelCommon, LabelSize, Tooltip, h_flex, prelude::*};
+use crate::{
+    Color, IconButton, IconSize, Label, LabelCommon, LabelSize, Tooltip, h_flex, prelude::*,
+};
 
 const COPIED_STATE_DURATION: Duration = Duration::from_secs(2);
 

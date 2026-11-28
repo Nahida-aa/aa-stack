@@ -1,20 +1,93 @@
-//! # UI – Zed UI Primitives & Components
+//! # aa_ui_zed —— GPUI 控件库，**API 面逐字段对齐 zed `crates/ui`**
 //!
-//! This crate provides a set of UI primitives and components that are used to build all of the elements in Zed's UI.
+//! 这里放的是「zed 也有的那些控件」：Button / Icon / Label / KeyBinding /
+//! Avatar / Checkbox / Switch / Tooltip / PopoverMenu …。目标是外部代码能
+//! **原样 import** zed 的写法（见 `packages/aa/ui/aa_ui_zed/tests/prelude.rs`）。
 //!
-//! ## Related Crates:
+//! ## 与 `aa_ui_base_gpui` 的关系（2026-09 拆出，2026-10 解除依赖）
 //!
-//! - [`ui_macros`] - proc_macros support for this crate
-//! - `ui_input` - the single line input component
+//! 自研基础件（geometry / slider，**zed 没有对应物**）住在独立包
+//! `aa_ui_base_gpui`（`packages/aa/ui/aa_ui_base_gpui`）。本包**不再依赖、
+//! 不再转发**它 —— 需要 `Slider` / `Scale` 一类类型的调用方请直接依赖那个包。
+//! 拆分的完整理由见 `docs/zed/ui-input-analysis.md` 同级的分析。
+//!
+//! ## 相关 workspace 包（不在本 crate 内）
+//!
+//! - `aa_theme_gpui`（`packages/aa/theme/aa_theme_gpui`）：主题系统，组件用它取色
+//! - `aa_assets_gpui`（`packages/aa/assets/aa_assets_gpui`）：图标等资源内嵌的 gpui 适配层
+//! - `aa_gpui_kit_ui_input`（`packages/ui_input`）：需要编辑器的表单件
 
+pub mod animation;
 pub mod component_prelude;
-mod components;
+pub mod components;
 pub mod prelude;
-mod styles;
-mod traits;
 pub mod utils;
 
+// 对齐 zed `crates/ui/src/ui.rs`：crate 根 glob 导出 `components` / `prelude`
+// （`styles` 在下面已有）。少了这两行，`ui::App` / `ui::px` / `ui::Window` /
+// `ui::ContextMenu` 这类「裸名」路径就不成立 —— 而照搬 zed 的代码里到处都是。
 pub use components::*;
 pub use prelude::*;
+
+// 布局 helper 与 rem 换算（typography/color 等模块经 crate:: 根路径引用）。
+pub use components::label::{
+    HighlightedLabel, Label, LabelCommon, LabelLike, LabelSize, LineHeightStyle,
+};
+pub use components::stack::{h_flex, v_flex};
+pub use styles::units::{BASE_REM_SIZE_IN_PX, rems_from_px, vh, vw};
+mod styles;
+pub mod traits;
+/// 图标等资源内嵌在仓库根 `assets/` 下，由工作区共享的 `aa_assets_core` 统一加载。
+/// aa_ui_zed 复用它，不自带资源目录。
+///
+/// 沿用 `Assets` 这个名字（而非 `GpuiAssets`）是为了不打断下游的
+/// `ui::Assets` 路径；实际类型是 `aa_assets_gpui::GpuiAssets`。
+pub use aa_assets_gpui::GpuiAssets as Assets;
+
+pub use components::button::Button;
 pub use styles::*;
-pub use traits::animation_ext::*;
+// 主题系统在独立包 `aa-gpui-kit-theme`（原 `base/theme`）：组件从那里取色，
+// 调用方也用 `theme_settings::init`（装配在 theme-settings 包）。这里**不做**别名 re-export——
+// 「主题不隶属控件库」这件事在代码里应当可见。
+pub use components::avatar::{
+    AudioStatus, Avatar, AvatarAudioStatusIndicator, AvatarAvailabilityIndicator,
+    CollaboratorAvailability,
+};
+pub use components::button::{
+    ButtonCommon, ButtonLike, ButtonRadius, ButtonSize, ButtonStyle, CopyButton, IconButton,
+    KeybindingPosition, SplitButton, SplitButtonKind, SplitButtonStyle, TintColor,
+};
+pub use components::context_menu::{
+    ContextMenu, ContextMenuEntry, ContextMenuItem, DocumentationAside, DocumentationSide,
+    IconPosition, RightClickMenu, right_click_menu,
+};
+pub use components::divider::{Divider, DividerColor, DividerDirection};
+pub use components::facepile::{EXAMPLE_FACES, Facepile};
+pub use components::icon::{
+    AnyIcon, DecoratedIcon, Icon, IconDecoration, IconName, IconSize, IconWithIndicator,
+    KnockoutIconName, git_hosting_provider_icon,
+};
+pub use components::image::{Vector, VectorName};
+pub use components::indicator::Indicator;
+pub use components::keybinding::{
+    Key, KeyBinding, KeyBindingStyle, KeyIcon, render_keybinding_keystroke, render_modifiers,
+    text_for_action, text_for_keybinding_keystrokes, text_for_keystroke, text_for_keystrokes,
+};
+pub use components::keybinding_hint::KeybindingHint;
+pub use components::popover_menu::{PopoverMenu, PopoverMenuHandle, PopoverTrigger};
+pub use components::scrollbar::{
+    EDITOR_SCROLLBAR_WIDTH, ReservedSpace, ScrollAxes, ScrollableHandle, ScrollbarRevealPolicy,
+    ScrollbarStyle, Scrollbars, ShowBehavior, WithScrollbar, scrollbars,
+};
+pub use components::toggle::{
+    Checkbox, Switch, SwitchColor, SwitchLabelPosition, ToggleStyle, checkbox, switch,
+};
+pub use components::tooltip::{Tooltip, TooltipHost, tooltip_container, tooltip_host};
+pub use traits::{
+    Clickable, CommonAnimationExt, Disableable, StyledExt, ToggleState, Toggleable, Transformable,
+    VisibleOnHover,
+};
+
+/// 复用 gpui 的轴方向类型（`SliderState::axis` 等滑块轴向字段的类型；
+/// `SliderState` 在 `aa_ui_base_gpui`，本包不转发）。
+pub use gpui::Axis;

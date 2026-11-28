@@ -11,7 +11,9 @@
 //! | [`Toggleable`] + [`ToggleState`] | toggle 语义(含三态) | 同名 |
 //! | [`Transformable`] | transform | 同名 |
 //! | [`CommonAnimationExt`] | 常用动画(旋转等) | 同名 |
-//! | [`SelectableButton`] | selected_style | 同名 |
+//!
+//! 注：`SelectableButton` 不在这里——zed 把它定义在
+//! `components/button/button_like.rs`，本包 2026-10 同样归位到那里。
 
 pub mod animation_ext;
 pub mod clickable;

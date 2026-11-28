@@ -3,10 +3,11 @@ use aa_component_zed::{Component, ComponentScope, single_example};
 use aa_theme_gpui::ActiveTheme;
 use aa_ui_macros_zed::RegisterComponent;
 use gpui::{
-    AnyElement, App, IntoElement, ParentElement, Pixels, Rems, RenderOnce, SharedString, Styled, Window, div, px, rems,
+    AnyElement, App, IntoElement, ParentElement, Pixels, Rems, RenderOnce, SharedString, Styled,
+    Window, div, px, rems,
 };
 
-use crate::{Color, };
+use crate::Color;
 
 /// Extends [`gpui::Styled`] with typography-related styling methods.
 pub trait StyledTypography: Styled + Sized {

@@ -8,7 +8,10 @@
 use std::sync::Arc;
 
 use aa_theme_gpui::ActiveTheme;
-use gpui::{InteractiveElement, prelude::FluentBuilder, ParentElement, App, Hsla, IntoElement, Pixels, Point, RenderOnce, SharedString, Window, div, px, svg, Styled};
+use gpui::{
+    App, Hsla, InteractiveElement, IntoElement, ParentElement, Pixels, Point, RenderOnce,
+    SharedString, Styled, Window, div, prelude::FluentBuilder, px, svg,
+};
 use strum::{EnumIter, EnumString, IntoStaticStr};
 
 use crate::prelude::*;

@@ -6,7 +6,7 @@
 use aa_component_zed::{Component, ComponentScope, example_group_with_title, single_example};
 use aa_icons::IconName;
 use aa_ui_macros_zed::RegisterComponent;
-use gpui::{AnyElement, App, IntoElement, RenderOnce, Window, div, Styled, ParentElement};
+use gpui::{AnyElement, App, IntoElement, ParentElement, RenderOnce, Styled, Window, div};
 
 use crate::{Color, Icon, prelude::*, units::rems_from_px, v_flex};
 

@@ -1,4 +1,4 @@
-use crate::{Label, LabelCommon, component_prelude::*, v_flex, };
+use crate::{Label, LabelCommon, component_prelude::*, v_flex};
 use aa_theme_gpui::ActiveTheme;
 use documented::{DocumentedFields, DocumentedVariants};
 use gpui::{App, Hsla, IntoElement, ParentElement, Styled};

@@ -6,7 +6,10 @@ use crate::{Color, LabelCommon, LabelLike, LabelSize, LineHeightStyle, prelude::
 use aa_component_zed::{Component, ComponentScope, example_group_with_title, single_example};
 use aa_theme_gpui::ActiveTheme;
 use aa_ui_macros_zed::RegisterComponent;
-use gpui::{AnyElement, App, HighlightStyle, IntoElement, ParentElement, RenderOnce, SharedString, StyleRefinement, Styled, StyledText, Window, div};
+use gpui::{
+    AnyElement, App, HighlightStyle, IntoElement, ParentElement, RenderOnce, SharedString,
+    StyleRefinement, Styled, StyledText, Window, div,
+};
 
 /// A struct representing a label element in the UI.
 ///
@@ -265,7 +268,8 @@ impl LabelCommon for Label {
 
 impl RenderOnce for Label {
     fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
-        if self.render_code_spans { // 如 `use `zed` to open`
+        if self.render_code_spans {
+            // 如 `use `zed` to open`
             if let Some((stripped, code_ranges)) = parse_backtick_spans(&self.label) {
                 // 走 ThemeSettingsProvider 取 buffer 字体族 —— buffer_font(cx)是便捷函数, 等价 zed
                 // `theme::theme_settings(cx).buffer_font(cx).family`。

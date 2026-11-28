@@ -11,11 +11,14 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use aa_component_zed::{Component, ComponentScope, example_group, example_group_with_title, single_example};
+use aa_component_zed::{
+    Component, ComponentScope, example_group, example_group_with_title, single_example,
+};
 use aa_theme_gpui::ActiveTheme;
 use aa_ui_macros_zed::RegisterComponent;
 use gpui::{
-    AnimationElement, AnyElement, App, IntoElement, ParentElement, Pixels, Rems, RenderOnce, SharedString, Styled, Transformation, Window, img, px, svg,
+    AnimationElement, AnyElement, App, IntoElement, ParentElement, Pixels, Rems, RenderOnce,
+    SharedString, Styled, Transformation, Window, img, px, svg,
 };
 use strum::IntoEnumIterator as _;
 
@@ -23,7 +26,9 @@ pub use aa_icons::IconName;
 
 use crate::traits::transformable::Transformable;
 use crate::units::rems_from_px;
-use crate::{Color, DynamicSpacing, Indicator, Label, LabelCommon, LabelSize, h_flex, prelude::*, v_flex};
+use crate::{
+    Color, DynamicSpacing, Indicator, Label, LabelCommon, LabelSize, h_flex, prelude::*, v_flex,
+};
 
 #[derive(IntoElement)]
 pub enum AnyIcon {

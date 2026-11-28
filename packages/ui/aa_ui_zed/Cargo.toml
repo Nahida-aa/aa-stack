@@ -2,15 +2,77 @@
 name = "aa_ui_zed"
 version = "0.1.0"
 edition.workspace = true
+# 含照搬自 zed crates/ui 的文件，继承 workspace 默认的 GPL-3.0-or-later。
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
 
 [dependencies]
-aa_component_zed.workspace = true
-aa_theme_gpui.workspace = true
-aa_ui_macros_zed.workspace = true
+# IconName 枚举（zed crates/icons 原样）：Icon 的名字来源，全仓库唯一的枚举。
 aa_icons.workspace = true
-documented.workspace = true
 gpui.workspace = true
 gpui_macros.workspace = true
-itertools.workspace = true
+# ModalHeader / Navigable 挂的是 zed menu crate 的 action（Cancel /
+# SelectNext / SelectPrevious），必须与 aacode 引用同一份。
+menu.workspace = true
+# HighlightedLabel 的 debug_panic!（非 release 才 panic 的调试断言宏）。
+gpui_util.workspace = true
+# debug_panic! 的 release 分支走 log::error!。
+log.workspace = true
+tracing.workspace = true
+# DiffStat 的行数千分位显示（`1,234`），与 zed ui 同款依赖。
+num-format.workspace = true
+# 复用工作区共享的资源 crate：图标等资源内嵌在仓库根 assets/ 下，由
+# aa_assets_core 的 RustEmbed 统一加载，本包只是经 aa_assets_gpui 取得
+# gpui 的 AssetSource 视图。本包不自带资源。
+# 位置在 workspace 根的 [workspace.dependencies] 统一声明，这里继承。
+aa_assets_gpui.workspace = true
+
+# 主题系统（packages/theme）：语义色/语法色/注册表。本包只是它的调用方，
+# 组件通过 `aa_gpui_kit_theme::ActiveTheme` 取色，因此这里不加 module 别名。
+#
+# **本包不依赖 editor**（2026-09 翻转，见 docs/zed/ui-input-analysis.md）：
+# 输入框需要编辑器内核，放在本包会让 `ui → editor`，而 `editor` 反过来要用
+# `ui` 的 Label/Icon/主题色就成环了。现在输入 facade 住在 editor 包，
+# 表单壳 InputField 住在 aa_gpui_kit_ui_input（依赖本包、编译期不依赖 editor）。
+aa_theme_gpui.workspace = true
+
+# 宏包：derive_dynamic_spacing!（styles/spacing 的密度间距枚举）。
+# 组件示例库基建（packages/aa/ui/aa_ui_zed/aa_component_zed）：Component trait / 注册 / 示例。
+aa_component_zed.workspace = true
+
+aa_ui_macros_zed.workspace = true
+
+# 输入框按「字素簇」(grapheme) 移动光标，避免切断 emoji / 组合字符。
+unicode-segmentation.workspace = true
+# LabelLike 等组件的小向量（与 gpui 内部同源版本线）。
 smallvec.workspace = true
+
+# KeyBinding：itertools::intersperse（按键之间的分隔符）与 Itertools::join。
+itertools.workspace = true
+
+# IconDecoration 的 KnockoutIconName：EnumIter / EnumString / IntoStaticStr
+# （拿 snake_case 文件名拼 SVG 路径）。icon.rs 的「All Icons」预览也要用
+# IntoEnumIterator 遍历 IconName —— 必须与 aa_icons 的 derive 同一版本，
+# 所以走 workspace（0.28）而不是 pin 0.27。
 strum.workspace = true
+
+# 主题加载器：解析 zed 主题扩展 JSON（v0.2.0 扁平格式）进 ThemeRegistry。
+serde.workspace = true
+serde_json.workspace = true
+# `scrollbars::ShowScrollbar` 等设置项枚举要能被放进调用方的
+# `#[derive(JsonSchema)]` 设置结构里（aacode 的 git_panel_settings 就是这么用的）。
+schemars.workspace = true
+
+documented.workspace = true
+
+# 交互/状态逻辑测试（SliderState 的 update_value_by_position 等）需要 gpui 的
+# test-support 特性与 #[gpui::test] 宏。feature 开关供 `cargo test -F test-support`。
+[features]
+test-support = ["gpui/test-support"]
+
+[dev-dependencies]
+rand.workspace = true
+futures.workspace = true

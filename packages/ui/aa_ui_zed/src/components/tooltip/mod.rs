@@ -674,13 +674,6 @@ impl Element for TooltipHost {
     }
 }
 
-impl IntoElement for TooltipHost {
-    type Element = Self;
-
-    fn into_element(self) -> Self::Element {
-        self
-    }
-}
 
 /// tooltip 的外层容器（对齐 zed `crates/ui/src/components/tooltip.rs:216`）。
 ///

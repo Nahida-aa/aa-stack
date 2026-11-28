@@ -16,12 +16,18 @@ use aa_icons::IconName;
 use aa_ui_macros_zed::RegisterComponent;
 use documented::Documented;
 use gpui::prelude::FluentBuilder;
-use gpui::{AnyElement, App, ElementId, IntoElement, ParentElement, RenderOnce, SharedString, Styled, Window};
+use gpui::{
+    AnyElement, App, ElementId, IntoElement, ParentElement, RenderOnce, SharedString, Styled,
+    Window,
+};
 
 use crate::components::button::{ButtonLike, ButtonStyle, KeybindingPosition};
 use crate::components::label::LabelLike;
-use crate::{ButtonCommon, CommonAnimationExt, IconSize, Label, LabelCommon, SelectableButton, TintColor, h_flex, prelude::*, v_flex};
 use crate::traits::{Clickable, Disableable, FixedWidth, Toggleable};
+use crate::{
+    ButtonCommon, CommonAnimationExt, IconSize, Label, LabelCommon, SelectableButton, TintColor,
+    h_flex, prelude::*, v_flex,
+};
 use crate::{Color, DynamicSpacing, ElevationIndex, Icon, KeyBinding, LabelSize};
 
 /// An element that creates a button with a label and optional icons.

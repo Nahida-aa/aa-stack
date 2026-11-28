@@ -4,7 +4,9 @@ use aa_component_zed::{Component, ComponentScope, example_group_with_title, sing
 use aa_icons::IconName;
 use aa_theme_gpui::ActiveTheme;
 use aa_ui_macros_zed::RegisterComponent;
-use gpui::{AnyElement, App, IntoElement, ParentElement, Point, RenderOnce, Styled, Window, div, px};
+use gpui::{
+    AnyElement, App, IntoElement, ParentElement, Point, RenderOnce, Styled, Window, div, px,
+};
 
 use crate::components::icon::icon_decoration::{IconDecoration, IconDecorationKind};
 use crate::{Icon, prelude::*, v_flex};

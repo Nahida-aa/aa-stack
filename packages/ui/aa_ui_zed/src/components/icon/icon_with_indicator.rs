@@ -5,7 +5,9 @@
 //! 用背景色描一圈，视觉上"挖空"底下的按钮）。
 
 use aa_theme_gpui::ActiveTheme;
-use gpui::{prelude::FluentBuilder, ParentElement, App, Hsla, IntoElement, RenderOnce, Window, div, Styled};
+use gpui::{
+    App, Hsla, IntoElement, ParentElement, RenderOnce, Styled, Window, div, prelude::FluentBuilder,
+};
 
 use crate::components::indicator::Indicator;
 use crate::{Color, Icon, prelude::*};
