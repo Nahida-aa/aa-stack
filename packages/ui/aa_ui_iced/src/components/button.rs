@@ -93,7 +93,10 @@ impl<Message: Clone> Button<Message> {
                 .style(move |_, _| svg::Style { color: Some(color) })
         };
 
+        // 内容行撑满按钮内高：iced 的 Button 布局是纯 padded（子元素贴左上角，
+        // 不居中），不像 gpui 的 h_flex 默认 items_center —— 必须自己撑高居中。
         let mut content = row![]
+            .height(Length::Fill)
             .spacing(BUTTON_CONTENT_GAP)
             .align_y(Alignment::Center);
         if let Some((icon, muted)) = self.start_icon {

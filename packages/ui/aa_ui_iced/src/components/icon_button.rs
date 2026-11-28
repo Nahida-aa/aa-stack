@@ -8,8 +8,8 @@
 
 use aa_icons::IconName;
 use aa_theme_iced::Theme as AppTheme;
-use iced::widget::{button, svg};
-use iced::{Background, Border, Element, Length};
+use iced::widget::{button, container, svg};
+use iced::{Alignment, Background, Border, Element, Length};
 
 use super::button::{BUTTON_HEIGHT, BUTTON_PADDING_HORIZONTAL};
 use super::icon::{IconSize, icon_handle};
@@ -69,7 +69,9 @@ impl<Message: Clone> IconButton<Message> {
             IconButtonShape::Square => (icon_px, [0.0f32, 0.0]),
         };
 
-        button(
+        // iced 的 Button 不居中子元素（纯 padded 布局）——图标包一层撑满内高
+        // 的容器做垂直居中（上游 ButtonLike 的 h_flex 默认 items_center）。
+        let icon = container(
             svg::Svg::new(handle)
                 .width(Length::Fixed(icon_px))
                 .height(Length::Fixed(icon_px))
@@ -77,23 +79,29 @@ impl<Message: Clone> IconButton<Message> {
                     color: Some(colors.text),
                 }),
         )
-        .height(Length::Fixed(height))
-        .padding(padding)
-        .on_press_maybe(self.on_press)
-        .style(move |_, status| {
-            let background = match status {
-                button::Status::Hovered => Some(colors.ghost_element_hover),
-                button::Status::Pressed => Some(colors.ghost_element_active),
-                _ => None,
-            };
-            button::Style {
-                background: background.map(Background::Color),
-                text_color: colors.text,
-                // 上游 ButtonLike 默认不设 rounding —— 直角。
-                border: Border::default(),
-                ..button::Style::default()
-            }
-        })
-        .into()
+        // 宽度保持 Shrink（Fill 会把 Shrink 宽度的按钮撑满整行）；
+        // 高度撑满以获得垂直居中的参照。
+        .height(Length::Fill)
+        .align_y(Alignment::Center);
+
+        button(icon)
+            .height(Length::Fixed(height))
+            .padding(padding)
+            .on_press_maybe(self.on_press)
+            .style(move |_, status| {
+                let background = match status {
+                    button::Status::Hovered => Some(colors.ghost_element_hover),
+                    button::Status::Pressed => Some(colors.ghost_element_active),
+                    _ => None,
+                };
+                button::Style {
+                    background: background.map(Background::Color),
+                    text_color: colors.text,
+                    // 上游 ButtonLike 默认不设 rounding —— 直角。
+                    border: Border::default(),
+                    ..button::Style::default()
+                }
+            })
+            .into()
     }
 }

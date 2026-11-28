@@ -483,12 +483,20 @@ fn caption_button<'a, Message: Clone + 'a>(
     };
 
     let button = button(
-        svg::Svg::new(handle)
-            .width(CAPTION_ICON_SIZE)
-            .height(CAPTION_ICON_SIZE)
-            .style(move |_, status| svg::Style {
-                color: Some(icon_color(status == svg::Status::Hovered)),
-            }),
+        // iced 的 Button 不居中子元素（纯 padded 布局）——图标包容器居中
+        // （盒尺寸固定 20×20，Fill 安全）。
+        container(
+            svg::Svg::new(handle)
+                .width(CAPTION_ICON_SIZE)
+                .height(CAPTION_ICON_SIZE)
+                .style(move |_, status| svg::Style {
+                    color: Some(icon_color(status == svg::Status::Hovered)),
+                }),
+        )
+        .width(Length::Fill)
+        .height(Length::Fill)
+        .align_x(Alignment::Center)
+        .align_y(Alignment::Center),
     )
     .width(Length::Fixed(CAPTION_BUTTON_WIDTH))
     .height(Length::Fixed(CAPTION_BUTTON_WIDTH))
