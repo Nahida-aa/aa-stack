@@ -2,6 +2,24 @@
 //!
 //! 图形来自 [`aa_icons`]（与 gpui 侧同一套 SVG），着色跟随主题的文本色令牌。
 //! iced 没有资产源，字节经 [`aa_icons::IconName::svg_bytes`] 编译期内嵌。
+//!
+//! ## 已知渲染差异：半像素采样（待通用化，见 [`icon_handle`]）
+//!
+//! iced 的 svg widget 把 SVG 按目标尺寸 **1×** 光栅化（resvg），没有超采样。
+//! 图标按 16 网格创作、目标尺寸是「非 4 的倍数」（14px、10px）时，网格坐标
+//! ×缩放比会落到像素**边界**上：抗锯齿把那条线摊成两个半亮像素，而同组里
+//! 落在像素中心的线是全亮的——看起来就是「某一条发暗」。实例：menu.svg 的
+//! 三条线（y=4/8/12）在 Small(14px) 下 = 3.5 / 7.0 / 10.5，中间那条暗了
+//! （用户对照 Zed 发现）。
+//!
+//! 上游 gpui 不受影响：`gpui/src/svg_renderer.rs` 有
+//! `SMOOTH_SVG_SCALE_FACTOR = 2.` —— SVG **先按 2 倍尺寸光栅化再缩回**，
+//! 笔画覆盖的光栅行 ≥2 行，降采样把相位差抹平（14px → 28px 光栅，三条线
+//! 在最终帧都是全亮）。
+//!
+//! **方向**：目前只对报告过的 `Menu`@Small 做了 viewBox 平移特例（像素格
+//! 对齐的解法，见 [`icon_handle`]）；等 iced 侧图标消费方变多、出现新的
+//! 尺寸坑时，把它通用化成「svg 渲染统一 2× 超采样」（gpui 同款解法）。
 
 use aa_icons::IconName;
 use aa_theme_iced::Theme as AppTheme;
