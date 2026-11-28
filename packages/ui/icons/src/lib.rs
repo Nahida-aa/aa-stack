@@ -73,6 +73,9 @@ impl IconName {
                 Some(include_bytes!("../../../../assets/icons/chevron_down.svg"))
             }
             IconName::GitBranch => Some(include_bytes!("../../../../assets/icons/git_branch.svg")),
+            IconName::MagnifyingGlass => Some(include_bytes!(
+                "../../../../assets/icons/magnifying_glass.svg"
+            )),
             // 侧边栏切换（标题栏按钮）：展开态 = 面板里带线程列表，收起态 = 空面板。
             IconName::ThreadsSidebarLeftOpen => Some(include_bytes!(
                 "../../../../assets/icons/threads_sidebar_left_open.svg"
