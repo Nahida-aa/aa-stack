@@ -56,8 +56,15 @@ pub const CAPTION_GROUP_SPACING: f32 = 12.0;
 /// 按钮组两侧的内边距（zed `LinuxWindowControls` 的 `px_3()`，12px）。
 pub const CAPTION_GROUP_PADDING: f32 = 12.0;
 
-/// 左侧内容的内边距（zed 标题栏的 `pl_2()`）。
+/// 左侧内容的内边距（zed 标题栏的 `pl_2()`）—— 有左按钮组时被组内
+/// `px_3()` 取代（归零）。
 pub const TITLE_BAR_LEFT_PADDING: f32 = 8.0;
+
+/// 右组成员之间的间距（zed 右组的 `gap_1()`，4px）。
+pub const RIGHT_SLOT_SPACING: f32 = 4.0;
+
+/// 右组的右缘内边距（zed 右组的 `pr_1()`，4px）。
+pub const RIGHT_SLOT_PADDING: f32 = 4.0;
 
 /// 平台标题栏高度。
 ///
@@ -382,42 +389,59 @@ impl<'a, Message> TitleBar<'a, Message> {
             .height
             .unwrap_or_else(|| platform_title_bar_height(self.text_size));
 
+        // 按钮布局决定标题栏两侧的空隙：上游在有左按钮组时**不**加 `pl_2()`
+        // （组自身的 `px_3()` 提供间隙），右组缺席时靠内容的 `pr_1()`（4px）。
+        let layout = self
+            .button_layout
+            .unwrap_or_else(WindowButtonLayout::linux_default);
+        // 按钮组：组内间距与两侧内边距照 zed `LinuxWindowControls` 的
+        // `gap_3()`/`px_3()`。左组在全部内容之前、右组在最后 —— 与上游
+        // render 的左右摆位一致；某侧没配按钮就不画（`controls_group` 返回
+        // None），用户把三键都挪去左边时右侧就是空的。
+        let (left_controls, right_controls) =
+            match (self.window_controls, self.on_window_control.as_deref()) {
+                (true, Some(map)) => (
+                    controls_group(self.theme, &layout.left, map),
+                    controls_group(self.theme, &layout.right, map),
+                ),
+                _ => (None, None),
+            };
+        let has_left_controls = left_controls.is_some();
+        let has_right_controls = right_controls.is_some();
+
         let mut content = row![]
             .height(Length::Fixed(height))
             .width(Fill)
             .align_y(Alignment::Center)
             .padding(Padding {
                 top: 0.0,
-                right: 0.0,
+                // 左：有按钮组时归零（组内 px_3 12px 顶上）；无则 8px（上游 pl_2）。
+                left: if has_left_controls {
+                    0.0
+                } else {
+                    TITLE_BAR_LEFT_PADDING
+                },
+                // 右：有按钮组时归零（组内 px_3）；无则 4px（上游右组 pr_1）。
+                right: if has_right_controls { 0.0 } else { 4.0 },
                 bottom: 0.0,
-                left: TITLE_BAR_LEFT_PADDING,
             });
 
-        // 按钮组：组内间距与两侧内边距照 zed `LinuxWindowControls` 的
-        // `gap_3()`/`px_3()`。左组在全部内容之前、右组在最后 —— 与上游
-        // render 的左右摆位一致；某侧没配按钮就不画（`controls_group` 返回
-        // None），用户把三键都挪去左边时右侧就是空的。
-        let layout = self
-            .button_layout
-            .unwrap_or_else(WindowButtonLayout::linux_default);
-
-        match (self.window_controls, self.on_window_control.as_deref()) {
-            (true, Some(map)) => {
-                if let Some(left) = controls_group(self.theme, &layout.left, map) {
-                    content = content.push(left);
-                }
-                content = content.extend(self.left);
-                content = content.push(space::horizontal());
-                content = content.extend(self.right);
-                if let Some(right) = controls_group(self.theme, &layout.right, map) {
-                    content = content.push(right);
-                }
-            }
-            _ => {
-                content = content.extend(self.left);
-                content = content.push(space::horizontal());
-                content = content.extend(self.right);
-            }
+        if let Some(left) = left_controls {
+            content = content.push(left);
+        }
+        content = content.extend(self.left);
+        content = content.push(space::horizontal());
+        // 右槽：成员间距 gap_1（4px）+ 右缘 pr_1（4px），与上游右组
+        // `h_flex().pr_1().gap_1()` 同款。
+        let mut right_slot = row![]
+            .spacing(RIGHT_SLOT_SPACING)
+            .padding([0.0, RIGHT_SLOT_PADDING]);
+        for element in self.right {
+            right_slot = right_slot.push(element);
+        }
+        content = content.push(right_slot);
+        if let Some(right) = right_controls {
+            content = content.push(right);
         }
 
         let bar = container(content)
