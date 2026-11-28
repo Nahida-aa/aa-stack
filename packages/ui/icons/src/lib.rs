@@ -76,6 +76,9 @@ impl IconName {
             IconName::MagnifyingGlass => Some(include_bytes!(
                 "../../../../assets/icons/magnifying_glass.svg"
             )),
+            IconName::FolderAdd => Some(include_bytes!(
+                "../../../../assets/icons/folder_add.svg"
+            )),
             // 侧边栏切换（标题栏按钮）：展开态 = 面板里带线程列表，收起态 = 空面板。
             IconName::ThreadsSidebarLeftOpen => Some(include_bytes!(
                 "../../../../assets/icons/threads_sidebar_left_open.svg"
