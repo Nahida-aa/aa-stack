@@ -13,9 +13,11 @@
 pub mod components;
 
 pub use components::ai::{AgentThreadStatus, ThreadItem};
+pub use components::button::Button;
 pub use components::context_menu::{ContextMenu, ContextMenuEntry};
 pub use components::icon::{Icon, IconSize};
-pub use components::icon_button::IconButton;
+pub use components::icon_button::{IconButton, IconButtonShape};
+pub use components::label::LabelSize;
 pub use components::title_bar::{
     TitleBar, WindowButtonLayout, WindowControl, platform_title_bar_height,
 };

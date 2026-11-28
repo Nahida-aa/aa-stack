@@ -32,6 +32,7 @@ impl IconName {
             IconName::ChevronDown => {
                 Some(include_bytes!("../../../../assets/icons/chevron_down.svg"))
             }
+            IconName::GitBranch => Some(include_bytes!("../../../../assets/icons/git_branch.svg")),
             _ => None,
         }
     }

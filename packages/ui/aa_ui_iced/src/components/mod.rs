@@ -1,7 +1,9 @@
 //! 组件目录 —— 分组方式照搬 Zed 的 `crates/ui/src/components`。
 
 pub mod ai;
+pub mod button;
 pub mod context_menu;
 pub mod icon;
 pub mod icon_button;
+pub mod label;
 pub mod title_bar;
