@@ -8,8 +8,9 @@ publish.workspace = true
 [dependencies]
 # 版本必须与使用方（aa_term）一致：iced 的 `Element` / `Message` 类型要能互通，
 # 两份不同版本的 iced 拼不到一起。features 是并集，aa_term 那边额外开 canvas/tokio；
-# `svg` 是窗口按钮的图标渲染要用的（resvg，引入后二进制略涨）。
-iced = { workspace = true, features = ["svg"] }
+# `image`：图标以 2× 超采样 RGBA 纹理显示（gpui SMOOTH_SVG_SCALE_FACTOR 同款），
+# svg widget 不再使用（图标全部走 aa_icons 的 resvg 光栅化）。
+iced = { workspace = true, features = ["image"] }
 # 窗口按钮的图标（`Generic*` SVG，与 aa-zed 侧 `WindowControlType::icon` 同款）。
 aa_icons.workspace = true
 # 取色走 zed 的语义令牌（`ghost_element_hover`、`text_muted`…），不再用 iced 内置

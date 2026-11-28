@@ -14,6 +14,46 @@ impl IconName {
     /// RustEmbed 已经把整套图标嵌进去了）；iced 侧没有资产源可用，只能吃
     /// 编译期内嵌的字节。只有窗口控制的四枚走内嵌 —— iced 侧目前也只有它们
     /// 用得到，不把整套 298 个 SVG 再嵌一遍占二进制体积。
+    /// 把 SVG 光栅化为 RGBA（直线、非预乘），供 image widget 显示。
+    ///
+    /// `size_px` 是**光栅边长**——调用方按 gpui `SMOOTH_SVG_SCALE_FACTOR` 的
+    /// 思路传「显示边长 × 2」（2× 超采样）：hidpi 下纹理与物理像素 1:1，
+    /// 1x 屏 2:1 降采样，两种场景都清晰。`color` 为染色 RGB——保留光栅
+    /// alpha、整体替换 RGB（与 iced svg 的 `color` 过滤器同一效果）。
+    ///
+    /// 为什么 iced 侧需要它：iced 的 svg widget 按 1× 光栅化直接上屏，16
+    /// 网格图标渲染到非 4 倍数尺寸（14px/10px）时网格坐标落像素边界，
+    /// 抗锯齿把线条摊成半亮像素（app menu ☰ 中间线发暗的根因）；gpui 靠
+    /// 2× 超采样抹平了这一点。光栅化每帧做会烧 CPU，调用方须按
+    /// （图标, 尺寸, 颜色）缓存结果。
+    pub fn rasterize_svg(
+        self,
+        bytes: &[u8],
+        size_px: u32,
+        color: [u8; 3],
+    ) -> Option<(u32, u32, Vec<u8>)> {
+        let options = resvg::usvg::Options::default();
+        let tree = resvg::usvg::Tree::from_data(bytes, &options).ok()?;
+        let svg_size = tree.size();
+        let scale = size_px as f32 / svg_size.width().max(svg_size.height());
+
+        let mut pixmap = resvg::tiny_skia::Pixmap::new(size_px, size_px)?;
+        resvg::render(
+            &tree,
+            resvg::tiny_skia::Transform::from_scale(scale, scale),
+            &mut pixmap.as_mut(),
+        );
+
+        // 染色：tiny_skia 的数据是预乘 RGBA——预乘的 RGB 丢弃（只取 alpha），
+        // 非预乘输出 rgb = 染色、alpha = 光栅结果。
+        let data = pixmap.take();
+        let mut rgba = Vec::with_capacity(data.len());
+        for premul in data.chunks_exact(4) {
+            rgba.extend_from_slice(&[color[0], color[1], color[2], premul[3]]);
+        }
+        Some((size_px, size_px, rgba))
+    }
+
     pub fn svg_bytes(self) -> Option<&'static [u8]> {
         match self {
             IconName::GenericMinimize => Some(include_bytes!(

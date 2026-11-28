@@ -13,4 +13,8 @@ doctest = false
 
 [dependencies]
 serde = { workspace = true, features = ["derive"] }
+# svg → RGBA 光栅化（2× 超采样用）：与 iced 的 svg 管线同库，共享编译产物。
+resvg = "0.45.1"
+usvg = "0.45.1"
+tiny-skia = "0.11"
 strum.workspace = true

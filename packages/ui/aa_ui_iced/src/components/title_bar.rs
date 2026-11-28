@@ -32,9 +32,9 @@
 //!   双击标题栏最大化（zed 只有 Mac 与 Linux 有，iced 侧等真有需求再说）。
 //! - 按 `WindowControls` 能力过滤（上游对 minimize/maximize 还要看窗口支持）。
 
+use super::icon::{IconSize, image_handle};
 use aa_theme_iced::Theme as AppTheme;
-use iced::widget::svg;
-use iced::widget::{Row, button, container, mouse_area, row, space};
+use iced::widget::{Row, button, container, image, mouse_area, row, space};
 use iced::{Alignment, Background, Border, Element, Fill, Length, Padding};
 
 /// 标题栏的最小高度（zed `platform_title_bar_height` 的下限）。
@@ -471,27 +471,14 @@ fn caption_button<'a, Message: Clone + 'a>(
     map: &dyn Fn(WindowControl) -> Message,
 ) -> Element<'a, Message> {
     let colors = theme.colors();
-    // 窗口控制四枚随 aa_icons 内嵌，必然取得到。
-    let handle = svg::Handle::from_memory(control.icon().svg_bytes().expect("窗口控制图标已内嵌"));
-    // 图标色照 zed Linux：常态 `icon`，悬停 `icon_muted`。
-    let icon_color = move |hovered: bool| {
-        if hovered {
-            colors.icon_muted
-        } else {
-            colors.icon
-        }
-    };
 
     let button = button(
         // iced 的 Button 不居中子元素（纯 padded 布局）——图标包容器居中
         // （盒尺寸固定 20×20，Fill 安全）。
         container(
-            svg::Svg::new(handle)
+            image::Image::new(image_handle(control.icon(), IconSize::Medium, colors.icon))
                 .width(CAPTION_ICON_SIZE)
-                .height(CAPTION_ICON_SIZE)
-                .style(move |_, status| svg::Style {
-                    color: Some(icon_color(status == svg::Status::Hovered)),
-                }),
+                .height(CAPTION_ICON_SIZE),
         )
         .width(Length::Fill)
         .height(Length::Fill)

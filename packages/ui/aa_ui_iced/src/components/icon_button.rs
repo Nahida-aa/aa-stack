@@ -8,11 +8,11 @@
 
 use aa_icons::IconName;
 use aa_theme_iced::Theme as AppTheme;
-use iced::widget::{button, container, svg};
+use iced::widget::{button, container, image};
 use iced::{Alignment, Background, Border, Element, Length};
 
-use super::button::{BUTTON_HEIGHT, BUTTON_PADDING_HORIZONTAL};
-use super::icon::{IconSize, icon_handle};
+use super::button::{BUTTON_HEIGHT, BUTTON_PADDING_HORIZONTAL, BUTTON_ROUNDING};
+use super::icon::{IconSize, image_handle};
 
 /// 图标按钮的形态 —— 与上游 `IconButtonShape` 同名。
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -61,7 +61,7 @@ impl<Message: Clone> IconButton<Message> {
         Message: Clone + 'a,
     {
         let colors = theme.colors();
-        let handle = icon_handle(self.icon, self.size);
+        let handle = image_handle(self.icon, self.size, colors.text);
         let icon_px = self.size.pixels();
 
         let (height, padding) = match self.shape {
@@ -72,12 +72,9 @@ impl<Message: Clone> IconButton<Message> {
         // iced 的 Button 不居中子元素（纯 padded 布局）——图标包一层撑满内高
         // 的容器做垂直居中（上游 ButtonLike 的 h_flex 默认 items_center）。
         let icon = container(
-            svg::Svg::new(handle)
+            image::Image::new(handle)
                 .width(Length::Fixed(icon_px))
-                .height(Length::Fixed(icon_px))
-                .style(move |_, _| svg::Style {
-                    color: Some(colors.text),
-                }),
+                .height(Length::Fixed(icon_px)),
         )
         // 宽度保持 Shrink（Fill 会把 Shrink 宽度的按钮撑满整行）；
         // 高度撑满以获得垂直居中的参照。
@@ -97,8 +94,12 @@ impl<Message: Clone> IconButton<Message> {
                 button::Style {
                     background: background.map(Background::Color),
                     text_color: colors.text,
-                    // 上游 ButtonLike 默认不设 rounding —— 直角。
-                    border: Border::default(),
+                    // 上游 ButtonLike::new 默认 rounding = Some(ALL)，即
+                    // 四角 rounded_sm（4px）。
+                    border: Border {
+                        radius: BUTTON_ROUNDING.into(),
+                        ..Border::default()
+                    },
                     ..button::Style::default()
                 }
             })
