@@ -80,6 +80,12 @@ impl IconName {
             IconName::ThreadsSidebarLeftClosed => Some(include_bytes!(
                 "../../../../assets/icons/threads_sidebar_left_closed.svg"
             )),
+            IconName::ThreadsSidebarRightOpen => Some(include_bytes!(
+                "../../../../assets/icons/threads_sidebar_right_open.svg"
+            )),
+            IconName::ThreadsSidebarRightClosed => Some(include_bytes!(
+                "../../../../assets/icons/threads_sidebar_right_closed.svg"
+            )),
             _ => None,
         }
     }
