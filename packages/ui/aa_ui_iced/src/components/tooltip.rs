@@ -78,27 +78,19 @@ pub struct TooltipPosition<'a, Message> {
 impl<'a, Message: Clone + 'a> TooltipPosition<'a, Message> {
     pub fn into_element(self, theme: &'a AppTheme) -> Element<'a, Message> {
         let colors = theme.colors();
-        // Zed tooltip_container: pl_2 + pt_2p5（内部避开指针的 padding）。
         let mut label_row = iced::widget::row![]
             .spacing(8)
             .align_y(iced::Alignment::Center);
-        if !self.trailing {
-            label_row = label_row.push(iced::widget::Space::new().width(8.0));
-        }
         label_row = label_row.push(
-            // Zed Tooltip 标题走 text_ui（14px），meta 才是 Small(12px)。
             iced::widget::text(self.text).size(14.).color(colors.text),
         );
         if let Some(meta) = self.meta {
             label_row = label_row.push(crate::components::keybinding_hint::keycaps(meta, theme));
         }
-        if self.trailing {
-            label_row = label_row.push(iced::widget::Space::new().width(8.0));
-        }
         let label = iced::widget::container(
             iced::widget::container(label_row).padding(iced::Padding {
-                // tooltip_container: pt_2p5(10) + py_1(4)，pl_2(8) + px_2(8)。
-                top: 14.0,
+                // 气泡自身 py_1/px_2：上 4 / 左 8；去掉外层 pl_2/pt_2p5 的空白。
+                top: 4.0,
                 right: 8.0,
                 bottom: 4.0,
                 left: 8.0,
