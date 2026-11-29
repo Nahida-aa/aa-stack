@@ -19,11 +19,14 @@ pub fn prompt_editor<'a, Message: Clone + 'a>(
     let colors = theme.colors();
     text_editor(content)
         .id(id)
+        // Zed message_editor.rs:2122：agent_buffer_font_size(12px) + 等宽 buffer font。
+        .font(iced::Font::MONOSPACE)
         .size(12.0)
         // 长路径/URL 等单个「词」也要折行：WordOrGlyph（默认 Word 不会拆超长词）。
         .wrapping(iced::advanced::text::Wrapping::WordOrGlyph)
         .height(iced::Length::Fixed(
-            (lines.clamp(min_lines, min_lines * 2) * 18) as f32,
+            // 12px × comfortable(1.618) ≈ 20px/行。
+            (lines.clamp(min_lines, min_lines * 2) * 20) as f32,
         ))
         .placeholder(placeholder)
         .on_action(on_edit)
