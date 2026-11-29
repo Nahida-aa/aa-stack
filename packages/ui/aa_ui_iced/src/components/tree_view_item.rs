@@ -90,10 +90,12 @@ impl<Message: Clone> TreeViewItem<Message> {
             .size(IconSize::Small)
             .color(colors.text_muted)
             .into_element(theme);
+            // Zed Disclosure IconButton = 22x22（icon 14 + px_1*2，高 22），
+            // 在 28px 的行里垂直居中，不是撑满行高。
             let chevron = container(icon)
                 .width(22.0)
+                .height(22.0)
                 .align_x(Alignment::Center)
-                .height(28.0)
                 .align_y(Alignment::Center);
             if let Some(toggle) = self.on_toggle {
                 // Zed Disclosure = IconButton：hover 时按钮自身有底色。
