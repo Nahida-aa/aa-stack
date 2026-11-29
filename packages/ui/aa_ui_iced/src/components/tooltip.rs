@@ -1,40 +1,76 @@
-//! Zed 风格 tooltip —— 对应 `crates/ui/src/components/tooltip.rs`。
-//!
-//! Zed：`elevation_2`（elevated_surface_background + border_variant + shadow）、
-//! 14px `text`、px_2 py_1、500ms 延迟、跟随鼠标。iced 的 `Tooltip` 负责延迟与定位，
-//! 这里只补 Zed 的视觉令牌。
-
-use std::time::Duration;
+//! 浮层提示 —— 对应 Zed `ui::Tooltip`（底层用 iced 自带 tooltip）。
 
 use aa_theme_iced::Theme as AppTheme;
-use iced::widget::{Tooltip, container, text, tooltip::Position};
-use iced::{Border, Element};
+use iced::widget::tooltip::{self, Position};
+use iced::Element;
 
-/// 给任意元素挂一个 Zed 风格提示。
+pub struct Tooltip<'a, Message> {
+    content: Element<'a, Message>,
+    text: String,
+}
+
+impl<'a, Message: Clone + 'a> Tooltip<'a, Message> {
+    pub fn new(content: impl Into<Element<'a, Message>>, text: impl Into<String>) -> Self {
+        Self {
+            content: content.into(),
+            text: text.into(),
+        }
+    }
+
+    pub fn position(self, position: Position) -> TooltipPosition<'a, Message> {
+        TooltipPosition {
+            content: self.content,
+            text: self.text,
+            position,
+        }
+    }
+
+    pub fn into_element(self, theme: &'a AppTheme) -> Element<'a, Message> {
+        self.position(Position::Bottom).into_element(theme)
+    }
+}
+
+pub struct TooltipPosition<'a, Message> {
+    content: Element<'a, Message>,
+    text: String,
+    position: Position,
+}
+
+impl<'a, Message: Clone + 'a> TooltipPosition<'a, Message> {
+    pub fn into_element(self, theme: &'a AppTheme) -> Element<'a, Message> {
+        let colors = theme.colors();
+        let label = iced::widget::container(
+            iced::widget::container(
+                iced::widget::text(self.text).size(12.).color(colors.text),
+            )
+            .padding(iced::Padding {
+                top: 5.0,
+                right: 8.0,
+                bottom: 5.0,
+                left: 8.0,
+            }),
+        )
+        .style(move |_| iced::widget::container::Style {
+            background: Some(iced::Background::Color(colors.elevated_surface_background)),
+            border: iced::Border {
+                color: colors.border_variant,
+                width: 1.0,
+                radius: 4.0.into(),
+            },
+            ..iced::widget::container::Style::default()
+        });
+        tooltip::Tooltip::new(self.content, label, self.position)
+            .gap(6.0)
+            .into()
+    }
+}
+
+
+/// 给任意元素挂一个 tooltip（list_header 等组件用）。
 pub fn tooltip<'a, Message: Clone + 'a>(
     theme: &'a AppTheme,
     content: impl Into<Element<'a, Message>>,
     label: impl Into<String>,
 ) -> Element<'a, Message> {
-    let colors = theme.colors();
-    let bubble = container(text(label.into()).size(14.0).color(colors.text))
-        .padding(iced::Padding { top: 4.0, right: 8.0, bottom: 4.0, left: 8.0 })
-        .style(move |_| container::Style {
-            background: Some(colors.elevated_surface_background.into()),
-            border: Border {
-                color: colors.border_variant,
-                width: 1.0,
-                radius: 4.0.into(),
-            },
-            shadow: iced::Shadow {
-                color: iced::Color::TRANSPARENT,
-                offset: iced::Vector::new(0.0, 2.0),
-                blur_radius: 8.0,
-            },
-            ..container::Style::default()
-        });
-
-    Tooltip::new(content, bubble, Position::Bottom)
-        .delay(Duration::from_millis(500))
-        .into()
+    Tooltip::new(content, label).into_element(theme)
 }

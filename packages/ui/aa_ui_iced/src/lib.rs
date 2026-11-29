@@ -26,6 +26,13 @@ pub use components::label::{Label, LabelSize};
 pub use components::popover_menu::{PopoverAnchor, PopoverMenu};
 pub use components::settings_section_header::SettingsSectionHeader;
 pub use components::setting_item::SettingItem;
+pub use components::banner::Banner;
+pub use components::number_field::NumberField;
+pub use components::picker::{Picker, font_picker, icon_theme_picker, ollama_model_picker, picker_menu, theme_picker};
+pub use components::scrollable::Scrollable;
+pub use components::settings_input_field::SettingsInputField;
+pub use components::switch::Switch;
+pub use components::tooltip::Tooltip;
 pub use components::tree_view_item::TreeViewItem;
 pub use components::tooltip::tooltip;
 pub use components::title_bar::{
