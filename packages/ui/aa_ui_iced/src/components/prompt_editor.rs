@@ -32,11 +32,11 @@ pub fn prompt_editor<'a, Message: Clone + 'a>(
         ))
         .placeholder(placeholder)
         .on_action(on_edit)
-        // Zed inline_prompt_editor: .p_2().pl_1() = 左 4 / 右 8 / 上下 8。
+        // Zed message_editor 自身没有上下 padding；左 4 / 右 8（编辑器行另有 pt_1=4）。
         .padding(iced::Padding {
-            top: 8.0,
+            top: 0.0,
             right: 8.0,
-            bottom: 8.0,
+            bottom: 0.0,
             left: 4.0,
         })
         // Zed 的 message editor 没有自己的盒子：整条输入区提供 editor_background，
