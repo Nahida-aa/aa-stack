@@ -84,7 +84,7 @@ impl<Message: Clone> TreeViewItem<Message> {
             } else {
                 aa_icons::IconName::ChevronRight
             })
-            .size(IconSize::XSmall)
+            .size(IconSize::Small)
             .color(colors.text_muted)
             .into_element(theme);
             content = content.push(if let Some(toggle) = self.on_toggle {
