@@ -171,13 +171,13 @@ impl<'a, Message: Clone + 'a> ThreadItem<'a, Message> {
         let colors = theme.colors();
         let icon_color = icon_color.unwrap_or(colors.icon_muted);
 
-        let mut lines = column![text(title).size(13.).width(Fill)].spacing(1);
+        let mut lines = column![text(title).size(14.).width(Fill)].spacing(1);
         if let Some(timestamp) = timestamp {
             // iced 的 `text` 只能给固定颜色，按主题取色得借容器的 `text_color`
             // 往下传（`text_color` 会作用到子元素里的文字）。
             lines =
                 lines.push(
-                    container(text(timestamp).size(11.)).style(move |_| container::Style {
+                    container(text(timestamp).size(12.)).style(move |_| container::Style {
                         // zed 里时间戳是 `text_muted`（行标题才是 `text`）。
                         text_color: Some(colors.text_muted),
                         ..container::Style::default()
@@ -185,14 +185,14 @@ impl<'a, Message: Clone + 'a> ThreadItem<'a, Message> {
                 );
         }
 
-        let mut top = row![text(icon).size(13.).color(icon_color), lines.width(Fill)]
+        let mut top = row![text(icon).size(14.).color(icon_color), lines.width(Fill)]
             .spacing(8)
             .align_y(Alignment::Center);
         if let Some(indicator) = status.indicator() {
             top = top.push(text(indicator).size(12.).color(status.color(theme)));
         }
 
-        let content = container(top).padding([5, 8]).width(Fill);
+        let content = container(top).padding([4, 6]).width(Fill);
 
         // 底色走 zed 的 ghost 令牌：选中 → `ghost_element_selected`，悬停/按下 →
         // `ghost_element_hover` / `ghost_element_active`。这三个都是**半透明**的
@@ -222,10 +222,8 @@ impl<'a, Message: Clone + 'a> ThreadItem<'a, Message> {
                         matches!(status, button::Status::Pressed),
                     ))),
                     text_color: colors.text,
-                    border: Border {
-                        radius: 4.0.into(),
-                        ..Border::default()
-                    },
+                    // Zed 侧栏的 ThreadItem 不调用 rounded(true)：直角。
+                    border: Border::default(),
                     ..button::Style::default()
                 })
                 .on_press_with(on_click)
@@ -234,10 +232,8 @@ impl<'a, Message: Clone + 'a> ThreadItem<'a, Message> {
                 .style(move |_| container::Style {
                     background: Some(Background::Color(background(false, false))),
                     text_color: Some(colors.text),
-                    border: Border {
-                        radius: 4.0.into(),
-                        ..Border::default()
-                    },
+                    // Zed 侧栏的 ThreadItem 不调用 rounded(true)：直角。
+                    border: Border::default(),
                     ..container::Style::default()
                 })
                 .into(),
