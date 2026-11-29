@@ -9,6 +9,8 @@ pub enum LabelSize {
     /// 12px（默认 —— 标题栏按钮都是这个档）
     #[default]
     Small,
+    /// 14px（对应 Zed `TextSize::Default` / `LabelSize::Default`）。
+    Medium,
     /// 10px
     XSmall,
 }
@@ -19,6 +21,7 @@ impl LabelSize {
         match self {
             Self::Large => 16.0,
             Self::Small => 12.0,
+            Self::Medium => 14.0,
             Self::XSmall => 10.0,
         }
     }

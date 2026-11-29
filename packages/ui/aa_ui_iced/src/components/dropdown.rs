@@ -31,7 +31,8 @@ impl<Message: Clone> Dropdown<Message> {
     {
         let colors = theme.colors();
         let content = row![
-            text(self.label).size(13.).color(colors.text),
+            // Zed DropdownMenu trigger = ButtonSize::Medium，标签用默认 14px。
+            text(self.label).size(14.).color(colors.text),
             Space::new().width(iced::Length::Fill),
             Icon::new(aa_icons::IconName::ChevronDown)
                 .size(IconSize::XSmall)

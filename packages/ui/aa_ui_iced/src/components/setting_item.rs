@@ -28,7 +28,8 @@ impl<'a, Message: Clone + 'a> SettingItem<'a, Message> {
     pub fn into_element(self, theme: &'a AppTheme) -> Element<'a, Message> {
         let colors = theme.colors();
         let left = iced::widget::column![
-            Label::new(self.title).into_element(theme),
+            // Zed render_settings_item_layout：标题用默认 LabelSize（14px）。
+            Label::new(self.title).size(LabelSize::Medium).into_element(theme),
             Label::new(self.description)
                 .size(LabelSize::Small)
                 .color(colors.text_muted)
