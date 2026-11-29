@@ -86,7 +86,8 @@ impl<'a, Message: Clone + 'a> TooltipPosition<'a, Message> {
             label_row = label_row.push(iced::widget::Space::new().width(8.0));
         }
         label_row = label_row.push(
-            iced::widget::text(self.text).size(12.).color(colors.text),
+            // Zed Tooltip 标题走 text_ui（14px），meta 才是 Small(12px)。
+            iced::widget::text(self.text).size(14.).color(colors.text),
         );
         if let Some(meta) = self.meta {
             label_row = label_row.push(crate::components::keybinding_hint::keycaps(meta, theme));
@@ -96,7 +97,8 @@ impl<'a, Message: Clone + 'a> TooltipPosition<'a, Message> {
         }
         let label = iced::widget::container(
             iced::widget::container(label_row).padding(iced::Padding {
-                top: 10.0,
+                // tooltip_container: pt_2p5(10) + py_1(4)，pl_2(8) + px_2(8)。
+                top: 14.0,
                 right: 8.0,
                 bottom: 4.0,
                 left: 8.0,

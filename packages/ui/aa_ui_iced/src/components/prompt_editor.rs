@@ -16,6 +16,8 @@ pub fn prompt_editor<'a, Message: Clone + 'a>(
     let colors = theme.colors();
     text_editor(content)
         .id(id)
+        // Zed prompt editor 用 buffer_font_size（默认 14px）。
+        .size(14.0)
         .placeholder(placeholder)
         .on_action(on_edit)
         .padding(iced::Padding {
