@@ -20,16 +20,19 @@ pub fn prompt_editor<'a, Message: Clone + 'a>(
     text_editor(content)
         .id(id)
         .size(12.0)
+        // 长路径/URL 等单个「词」也要折行：WordOrGlyph（默认 Word 不会拆超长词）。
+        .wrapping(iced::advanced::text::Wrapping::WordOrGlyph)
         .height(iced::Length::Fixed(
             (lines.clamp(min_lines, min_lines * 2) * 18) as f32,
         ))
         .placeholder(placeholder)
         .on_action(on_edit)
+        // Zed inline_prompt_editor: .p_2().pl_1() = 左 4 / 右 8 / 上下 8。
         .padding(iced::Padding {
             top: 8.0,
-            right: 10.0,
+            right: 8.0,
             bottom: 8.0,
-            left: 10.0,
+            left: 4.0,
         })
         // Zed 的 message editor 没有自己的盒子：整条输入区提供 editor_background，
         // 编辑器本身透明无边框。

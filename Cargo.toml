@@ -5,7 +5,7 @@ members = [
     "packages/setting/aa_settings_core", "packages/theme/aa_syntax_theme_gpui", "packages/theme/aa_syntax_theme_iced", "packages/theme/aa_theme_core", "packages/theme/aa_theme_gpui", "packages/theme/aa_theme_iced", "packages/ui/icons", "packages/ui/aa_ui_zed",
     "packages/util/aa_shared_string"
 , "packages/assets/aa_assets_core", "packages/assets/aa_assets_gpui", "packages/assets/aa_assets_iced"
-, "packages/ai/aa_cloud_llm_client", "packages/ai/aa_language_model_core", "packages/util/http_client", "packages/util/util_macros", "packages/util/aa_util_gpui", "packages/ai/aa_language_model_gpui", "packages/util/env_var", "packages/ai/web_search_gpui", "packages/apps/aa-bundle", "packages/apps/aa-install", "packages/ui/aa_ui_core", "packages/ui/aa_ui_iced", "examples/_00_concept_atlas", "packages/util/aa_http_client", "packages/util/aa_reqwest_client", "packages/util/aa_util", "packages/util/aa_github_releases", "packages/util/github_releases_gpui"]
+, "packages/ai/aa_cloud_llm_client", "packages/ai/aa_language_model_core", "packages/util/http_client", "packages/util/util_macros", "packages/util/aa_util_gpui", "packages/ai/aa_language_model_gpui", "packages/util/env_var", "packages/ai/web_search_gpui", "packages/apps/aa-bundle", "packages/apps/aa-install", "packages/ui/aa_ui_core", "packages/ui/aa_ui_iced", "examples/_00_concept_atlas", "packages/util/aa_http_client", "packages/util/aa_reqwest_client", "packages/util/aa_util", "packages/util/aa_github_releases", "packages/util/github_releases_gpui", "packages/util/ztracing_macro", "packages/util/zlog", "packages/util/ztracing", "packages/util/aa_clock", "packages/util/aa_release_channel"]
 
 [workspace.package]
 version = "0.1.0"
@@ -15,6 +15,8 @@ publish = false
 
 [workspace.dependencies]
 aa_assets_core = { path = "packages/assets/aa_assets_core" }
+aa_clock = { path = "packages/util/aa_clock" }
+aa_release_channel = { path = "packages/util/aa_release_channel" }
 aa_assets_gpui = { path = "packages/assets/aa_assets_gpui" }
 aa_cloud_llm_client = { path = "packages/ai/aa_cloud_llm_client" }
 aa_component_zed = { path = "packages/ui/aa_ui_zed/aa_component_zed" }
@@ -28,6 +30,9 @@ aa_util_gpui = { path = "packages/util/aa_util_gpui" }
 aa_github_releases = { path = "packages/util/aa_github_releases" }
 github_releases_gpui = { path = "packages/util/github_releases_gpui" }
 util_macros = { path = "packages/util/util_macros" }
+zlog = { path = "packages/util/zlog" }
+ztracing = { path = "packages/util/ztracing" }
+ztracing_macro = { path = "packages/util/ztracing_macro" }
 aa_icons = { path = "packages/ui/icons" }
 aa_shared_string = { path = "packages/util/aa_shared_string" }
 aa_syntax_theme_gpui = { path = "packages/theme/aa_syntax_theme_gpui" }
@@ -48,6 +53,7 @@ bytes = "1.0"
 # aa-bundle（packages/apps）的 CLI 与配置解析。
 clap = { version = "4", features = ["derive"] }
 
+chrono = { version = "0.4", features = ["clock"] }
 collections = { git = "https://github.com/zed-industries/zed", rev = "11e4141daab052916566e2f617f128b15b5b7d1c", version = "=0.1.0" }
 credentials_provider = { git = "https://github.com/zed-industries/zed", rev = "11e4141daab052916566e2f617f128b15b5b7d1c" }
 derive_more = { version = "2.1.1", features = [
@@ -79,7 +85,7 @@ http = "1.1"
 http-body = "1.0"
 
 http_client = { path = "packages/util/http_client" }
-iced = { version = "0.14.0", features = ["canvas", "tokio"] }
+iced = { version = "0.14.0", features = ["advanced", "canvas", "tokio"] }
 iced_test = "0.14.0"
 # image's default features minus "avif", which only adds an encoder (rav1e);
 # decoding AVIF would additionally need the non-default "avif-native" feature.
@@ -163,6 +169,11 @@ ureq = "3"
 walkdir = "2.5"
 which = "8"
 
+# ztracing 的 `web` feature（wasm 目标）所需的可选依赖。
+async-channel = "2"
+js-sys = "0.3"
+wasm-bindgen = "0.2.127"
+web-sys = "0.3"
 
 [workspace.lints.rust]
 # 允许 #[cfg(...)] 属性中出现未识别的配置条件
