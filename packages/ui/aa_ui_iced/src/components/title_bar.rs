@@ -295,6 +295,8 @@ pub struct TitleBar<'a, Message> {
     left: Vec<Element<'a, Message>>,
     right: Vec<Element<'a, Message>>,
     on_drag: Option<Message>,
+    /// 双击标题栏空白处（Zed Linux: `zoom_window()` 切换最大化）。
+    on_double_click: Option<Message>,
     on_window_control: Option<Box<dyn Fn(WindowControl) -> Message + 'a>>,
 }
 
@@ -314,6 +316,7 @@ impl<'a, Message> TitleBar<'a, Message> {
             left: Vec::new(),
             right: Vec::new(),
             on_drag: None,
+            on_double_click: None,
             on_window_control: None,
         }
     }
@@ -392,6 +395,13 @@ impl<'a, Message> TitleBar<'a, Message> {
     /// `iced::window::drag(id)`。
     pub fn on_drag(mut self, message: Message) -> Self {
         self.on_drag = Some(message);
+        self
+    }
+
+    /// 双击标题栏空白处时产出的消息 —— 宿主拿它去切换最大化
+    /// （Zed Linux `window.zoom_window()`，`platform_title_bar.rs:283`）。
+    pub fn on_double_click(mut self, message: Message) -> Self {
+        self.on_double_click = Some(message);
         self
     }
 
@@ -485,9 +495,14 @@ impl<'a, Message> TitleBar<'a, Message> {
         // 整条拖拽；按钮自己会吃掉按下事件（`mouse_area` 见到子控件 capture 就
         // 不再处理），所以按按钮不会顺带拖窗口 —— 与上游在按钮组上
         // `stop_propagation` 同一个效果。
-        match self.on_drag {
-            Some(on_drag) => mouse_area(bar).on_press(on_drag).into(),
-            None => bar.into(),
+        match (self.on_drag, self.on_double_click) {
+            (Some(on_drag), Some(on_double_click)) => mouse_area(bar)
+                .on_press(on_drag)
+                .on_double_click(on_double_click)
+                .into(),
+            (Some(on_drag), None) => mouse_area(bar).on_press(on_drag).into(),
+            (None, Some(on_double_click)) => mouse_area(bar).on_double_click(on_double_click).into(),
+            (None, None) => bar.into(),
         }
     }
 }
