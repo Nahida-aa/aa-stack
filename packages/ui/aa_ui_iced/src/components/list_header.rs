@@ -1,14 +1,17 @@
 //! 列表分组头 —— 对应 Zed `ui::ListHeader` / `aa_ui_zed::components::list::ListHeader`。
 //!
 //! Zed Threads Sidebar 的项目标题行：`h(Tab::content_height)` = 31px、pl_2=8px、
-//! pr_1p5=6px、标题 14px（非 active 用 `text_muted`）、右侧折叠箭头 14px muted、
-//! hover `ghost_element_hover`、选中 `ghost_element_selected`、无数字计数。
+//! pr_1p5=6px、标题 14px（非 active 用 `text_muted`）、折叠箭头紧跟标题、
+//! 右侧是 `+` 与 `···` 图标按钮；hover `ghost_element_hover`、选中
+//! `ghost_element_selected`。
 
 use aa_theme_iced::Theme as AppTheme;
-use iced::widget::{button, row, text};
+use iced::widget::{Space, button, mouse_area, row, text};
 use iced::{Alignment, Element, Length};
 
 use super::disclosure::Disclosure;
+use super::icon::IconSize;
+use super::icon_button::IconButton;
 
 /// 一个分组标题行（项目头 / 列表 section 头）。
 pub struct ListHeader<'a, Message> {
@@ -17,15 +20,25 @@ pub struct ListHeader<'a, Message> {
     expanded: Option<bool>,
     selected: bool,
     on_press: Option<Box<dyn Fn() -> Message + 'a>>,
+    on_new: Option<Message>,
+    on_more: Option<Message>,
 }
 
 impl<'a, Message: Clone + 'a> ListHeader<'a, Message> {
     /// 新建：传主题与标题。
     pub fn new(theme: &'a AppTheme, label: impl Into<String>) -> Self {
-        Self { theme, label: label.into(), expanded: None, selected: false, on_press: None }
+        Self {
+            theme,
+            label: label.into(),
+            expanded: None,
+            selected: false,
+            on_press: None,
+            on_new: None,
+            on_more: None,
+        }
     }
 
-    /// Some = 在右侧画折叠箭头，bool 是当前展开态。
+    /// Some = 在标题右边紧跟折叠箭头，bool 是当前展开态。
     pub fn expanded(mut self, expanded: bool) -> Self {
         self.expanded = Some(expanded);
         self
@@ -37,9 +50,21 @@ impl<'a, Message: Clone + 'a> ListHeader<'a, Message> {
         self
     }
 
-    /// 整行点击（Zed 里就是 toggle collapse）。
+    /// 整行左侧点击（Zed 里就是 toggle collapse）。
     pub fn on_press(mut self, handler: impl Fn() -> Message + 'a) -> Self {
         self.on_press = Some(Box::new(handler));
+        self
+    }
+
+    /// 右侧 `+` 按钮的消息。
+    pub fn on_new(mut self, message: Message) -> Self {
+        self.on_new = Some(message);
+        self
+    }
+
+    /// 右侧 `···` 按钮的消息。
+    pub fn on_more(mut self, message: Message) -> Self {
+        self.on_more = Some(message);
         self
     }
 
@@ -47,21 +72,16 @@ impl<'a, Message: Clone + 'a> ListHeader<'a, Message> {
     pub fn into_element(self) -> Element<'a, Message> {
         let colors = self.theme.colors();
         let selected = self.selected;
-        let mut content = row![
+
+        let mut label_row = row![
             text(self.label)
                 .size(14.0)
-                .color(if self.selected { colors.text } else { colors.text_muted })
-                .width(Length::Fill),
+                .color(if selected { colors.text } else { colors.text_muted }),
         ]
-        .height(31.0)
-        .spacing(6.0)
-        .align_y(Alignment::Center)
-        .padding(iced::Padding { top: 0.0, right: 6.0, bottom: 0.0, left: 8.0 });
-
+        .spacing(4.0)
+        .align_y(Alignment::Center);
         if let Some(expanded) = self.expanded {
-            content = content.push(
-                Disclosure::new(self.theme, expanded).into_element(),
-            );
+            label_row = label_row.push(Disclosure::new(self.theme, expanded).into_element());
         }
 
         let background = move |hovered: bool, pressed: bool| {
@@ -76,11 +96,9 @@ impl<'a, Message: Clone + 'a> ListHeader<'a, Message> {
             }
         };
 
-        match self.on_press {
-            Some(handler) => button(content)
+        let left: Element<'a, Message> = match self.on_press {
+            Some(handler) => button(label_row)
                 .padding(0)
-                .width(Length::Fill)
-                .on_press(handler())
                 .style(move |_, status| button::Style {
                     background: Some(background(
                         matches!(status, button::Status::Hovered),
@@ -89,9 +107,31 @@ impl<'a, Message: Clone + 'a> ListHeader<'a, Message> {
                     border: iced::Border { radius: 0.0.into(), ..iced::Border::default() },
                     ..button::Style::default()
                 })
+                .on_press(handler())
                 .into(),
-            None => content.into(),
+            None => label_row.into(),
+        };
+
+        // 右侧按钮区用 mouse_area 吞掉按下，避免触发左侧的折叠。
+        let mut actions = row![].spacing(1.0);
+        if let Some(message) = self.on_new {
+            actions = actions.push(IconButton::new(aa_icons::IconName::Plus, message)
+                .icon_size(IconSize::Small)
+                .into_element(self.theme));
         }
+        if let Some(message) = self.on_more {
+            actions = actions.push(IconButton::new(aa_icons::IconName::Ellipsis, message)
+                .icon_size(IconSize::Small)
+                .into_element(self.theme));
+        }
+        let actions: Element<'a, Message> = mouse_area(actions).into();
+
+        row![left, Space::new().width(Length::Fill), actions]
+            .height(31.0)
+            .spacing(6.0)
+            .align_y(Alignment::Center)
+            .padding(iced::Padding { top: 0.0, right: 6.0, bottom: 0.0, left: 8.0 })
+            .into()
     }
 }
 
@@ -102,6 +142,8 @@ mod tests {
     #[derive(Debug, Clone, PartialEq)]
     enum Message {
         Toggle,
+        New,
+        More,
     }
 
     static THEME: std::sync::LazyLock<aa_theme_iced::Theme> =
@@ -111,6 +153,8 @@ mod tests {
         ListHeader::new(&THEME, "my-project")
             .expanded(true)
             .on_press(|| Message::Toggle)
+            .on_new(Message::New)
+            .on_more(Message::More)
             .into_element()
     }
 
