@@ -128,8 +128,10 @@ impl<Message: Clone> TreeViewItem<Message> {
                     button::Status::Hovered | button::Status::Pressed => {
                         Some(iced::Background::Color(colors.element_hover))
                     }
+                    // gpui 的 opacity(0.5) 是**乘** alpha（0.30*0.5=0.15），
+                    // 不是覆盖成 0.5——否则选中色和 element_hover 几乎一样。
                     _ if selected => Some(iced::Background::Color(iced::Color {
-                        a: 0.5,
+                        a: colors.element_active.a * 0.5,
                         ..colors.element_active
                     })),
                     _ => None,
