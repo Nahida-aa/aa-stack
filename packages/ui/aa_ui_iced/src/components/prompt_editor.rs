@@ -11,14 +11,18 @@ pub fn prompt_editor<'a, Message: Clone + 'a>(
     content: &'a text_editor::Content,
     placeholder: &'a str,
     on_edit: impl Fn(text_editor::Action) -> Message + 'a,
+    // 当前草稿行数 + Zed agent.message_editor_min_lines（max = min*2）。
+    lines: usize,
+    min_lines: usize,
     theme: &'a AppTheme,
 ) -> Element<'a, Message> {
     let colors = theme.colors();
     text_editor(content)
         .id(id)
-        // Zed 默认 message_editor_min_lines = 4（default.json:1423）。
         .size(12.0)
-        .height(iced::Length::Fixed(72.0)) // 4 行 × 18px 行高
+        .height(iced::Length::Fixed(
+            (lines.clamp(min_lines, min_lines * 2) * 18) as f32,
+        ))
         .placeholder(placeholder)
         .on_action(on_edit)
         .padding(iced::Padding {
