@@ -16,8 +16,9 @@ pub fn prompt_editor<'a, Message: Clone + 'a>(
     let colors = theme.colors();
     text_editor(content)
         .id(id)
-        // Zed agent 面板用 agent_buffer_font_size（默认 12px）。
+        // Zed 默认 message_editor_min_lines = 4（default.json:1423）。
         .size(12.0)
+        .height(iced::Length::Fixed(72.0)) // 4 行 × 18px 行高
         .placeholder(placeholder)
         .on_action(on_edit)
         .padding(iced::Padding {
