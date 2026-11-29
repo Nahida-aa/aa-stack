@@ -93,6 +93,8 @@ impl IconName {
             IconName::XCircle => Some(include_bytes!("../../../../assets/icons/x_circle.svg")),
             IconName::AtSign => Some(include_bytes!("../../../../assets/icons/at_sign.svg")),
             IconName::Plus => Some(include_bytes!("../../../../assets/icons/plus.svg")),
+            IconName::Maximize => Some(include_bytes!("../../../../assets/icons/maximize.svg")),
+            IconName::Minimize => Some(include_bytes!("../../../../assets/icons/minimize.svg")),
             IconName::Send => Some(include_bytes!("../../../../assets/icons/send.svg")),
             IconName::QueueMessage => Some(include_bytes!(
                 "../../../../assets/icons/queue_message.svg"
@@ -106,6 +108,8 @@ impl IconName {
             )),
             // 侧栏项目头的 + / ··· 按钮（对应 Zed project header）。
             IconName::Plus => Some(include_bytes!("../../../../assets/icons/plus.svg")),
+            IconName::Maximize => Some(include_bytes!("../../../../assets/icons/maximize.svg")),
+            IconName::Minimize => Some(include_bytes!("../../../../assets/icons/minimize.svg")),
             IconName::Ellipsis => Some(include_bytes!("../../../../assets/icons/ellipsis.svg")),
             // 侧边栏切换（标题栏按钮）：展开态 = 面板里带线程列表，收起态 = 空面板。
             IconName::ThreadsSidebarLeftOpen => Some(include_bytes!(

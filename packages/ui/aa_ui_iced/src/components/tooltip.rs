@@ -36,7 +36,8 @@ impl<'a, Message: Clone + 'a> Tooltip<'a, Message> {
     }
 
     pub fn into_element(self, theme: &'a AppTheme) -> Element<'a, Message> {
-        self.position(Position::Bottom).into_element(theme)
+        // Zed tooltip 出现在元素上方；iced 默认 Bottom 会看起来不对。
+        self.position(Position::Top).into_element(theme)
     }
 }
 
