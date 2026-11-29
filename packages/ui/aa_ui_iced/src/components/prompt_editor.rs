@@ -7,6 +7,7 @@ use iced::widget::text_editor;
 use iced::Element;
 
 pub fn prompt_editor<'a, Message: Clone + 'a>(
+    id: iced::widget::Id,
     content: &'a text_editor::Content,
     placeholder: &'a str,
     on_edit: impl Fn(text_editor::Action) -> Message + 'a,
@@ -14,6 +15,7 @@ pub fn prompt_editor<'a, Message: Clone + 'a>(
 ) -> Element<'a, Message> {
     let colors = theme.colors();
     text_editor(content)
+        .id(id)
         .placeholder(placeholder)
         .on_action(on_edit)
         .padding(iced::Padding {
