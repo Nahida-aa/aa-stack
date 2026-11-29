@@ -24,6 +24,7 @@ pub use components::label::LabelSize;
 pub use components::popover_menu::{PopoverAnchor, PopoverMenu};
 pub use components::settings_section_header::SettingsSectionHeader;
 pub use components::tree_view_item::TreeViewItem;
+pub use components::tooltip::tooltip;
 pub use components::title_bar::{
     TitleBar, WindowButtonLayout, WindowControl, CAPTION_GROUP_PADDING, controls_group,
     controls_group_with_padding, platform_title_bar_height,

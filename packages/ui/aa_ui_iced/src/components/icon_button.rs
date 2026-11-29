@@ -14,6 +14,19 @@ use iced::{Alignment, Background, Border, Element, Length};
 use super::button::{BUTTON_HEIGHT, BUTTON_PADDING_HORIZONTAL, BUTTON_ROUNDING};
 use super::icon::{IconSize, image_handle};
 
+/// 图标按钮的悬停底色风格。
+///
+/// `Subtle` 是默认（ghost 令牌，侧栏切换按钮那种）；Zed 项目头的 `+` / `···`
+/// 用 `Element`：hover `element_background`、按下 `element_active`。
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum IconButtonStyle {
+    /// 半透明 ghost 底色（默认）。
+    #[default]
+    Subtle,
+    /// 有实体感的 element 底色（Zed 项目头按钮）。
+    Element,
+}
+
 /// 图标按钮的形态 —— 与上游 `IconButtonShape` 同名。
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum IconButtonShape {
@@ -29,6 +42,7 @@ pub struct IconButton<Message> {
     icon: IconName,
     size: IconSize,
     shape: IconButtonShape,
+    style: IconButtonStyle,
     on_press: Option<Message>,
 }
 
@@ -39,6 +53,7 @@ impl<Message: Clone> IconButton<Message> {
             icon,
             size: IconSize::default(),
             shape: IconButtonShape::default(),
+            style: IconButtonStyle::default(),
             on_press: on_press.into(),
         }
     }
@@ -46,6 +61,12 @@ impl<Message: Clone> IconButton<Message> {
     /// 指定图标尺寸。
     pub fn icon_size(mut self, size: IconSize) -> Self {
         self.size = size;
+        self
+    }
+
+    /// 指定悬停底色风格。
+    pub fn style(mut self, style: IconButtonStyle) -> Self {
+        self.style = style;
         self
     }
 
@@ -86,9 +107,11 @@ impl<Message: Clone> IconButton<Message> {
             .padding(padding)
             .on_press_maybe(self.on_press)
             .style(move |_, status| {
-                let background = match status {
-                    button::Status::Hovered => Some(colors.ghost_element_hover),
-                    button::Status::Pressed => Some(colors.ghost_element_active),
+                let background = match (self.style, status) {
+                    (IconButtonStyle::Element, button::Status::Hovered) => Some(colors.element_background),
+                    (IconButtonStyle::Element, button::Status::Pressed) => Some(colors.element_active),
+                    (_, button::Status::Hovered) => Some(colors.ghost_element_hover),
+                    (_, button::Status::Pressed) => Some(colors.ghost_element_active),
                     _ => None,
                 };
                 button::Style {

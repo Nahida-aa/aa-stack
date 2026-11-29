@@ -12,4 +12,5 @@ pub mod popover_menu;
 pub mod settings_section_header;
 pub mod label;
 pub mod title_bar;
+pub mod tooltip;
 pub mod tree_view_item;

@@ -11,7 +11,8 @@ use iced::{Alignment, Element, Length};
 
 use super::disclosure::Disclosure;
 use super::icon::IconSize;
-use super::icon_button::IconButton;
+use super::icon_button::{IconButton, IconButtonStyle};
+use super::tooltip::tooltip;
 
 /// 一个分组标题行（项目头 / 列表 section 头）。
 pub struct ListHeader<'a, Message> {
@@ -107,13 +108,17 @@ impl<'a, Message: Clone + 'a> ListHeader<'a, Message> {
         // 右侧按钮区用 mouse_area 吞掉按下，避免触发左侧的折叠。
         let mut actions = row![].spacing(1.0);
         if let Some(message) = self.on_new {
-            actions = actions.push(IconButton::new(aa_icons::IconName::Plus, message)
+            let plus = IconButton::new(aa_icons::IconName::Plus, message)
                 .icon_size(IconSize::Small)
-                .into_element(self.theme));
+                .style(IconButtonStyle::Element)
+                .into_element(self.theme);
+            // Zed 只有 `+` 有 tooltip；`···` 与折叠箭头都没有。
+            actions = actions.push(tooltip(self.theme, plus, "Start New Agent Thread"));
         }
         if let Some(message) = self.on_more {
             actions = actions.push(IconButton::new(aa_icons::IconName::Ellipsis, message)
                 .icon_size(IconSize::Small)
+                .style(IconButtonStyle::Element)
                 .into_element(self.theme));
         }
         let actions: Element<'a, Message> = mouse_area(actions).into();
