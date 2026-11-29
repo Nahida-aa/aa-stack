@@ -155,6 +155,7 @@ impl<Message: Clone> TreeViewItem<Message> {
         };
         let item = button(content)
             .width(Length::Fill)
+            .height(28.0) // 显式固定行高，避免相邻行出现布局间隙
             .padding(0)
             .on_press_maybe(self.on_press)
             .style(move |_, status: button::Status| button::Style {

@@ -103,6 +103,8 @@ pub struct Colors {
     // ── 表面 / 元素底色 ──
     /// base — Zed JSON "background"
     pub background: Color,
+    /// 编辑器/输入框底色（Zed `editor_background`）。
+    pub editor_background: Color,
     /// mantle
     pub surface_background: Color,
     /// mantle (同 surface)
@@ -248,6 +250,7 @@ pub(crate) fn macchiato() -> Colors {
 
         // 表面 / 元素底色
         background: rgb(0x2c2f46),         // base — Zed JSON "background"
+        editor_background: rgb(0x24273a),  // Zed editor_background（aa-theme-gpui 同值）
         surface_background: rgb(0x1e2030), // mantle
         elevated_surface_background: rgb(0x1e2030), // mantle (同 surface)
         element_background: rgb(0x181926), // crust
@@ -336,6 +339,7 @@ pub(crate) fn latte() -> Colors {
 
         // 表面 / 元素底色
         background: rgb(0xeff1f5),
+        editor_background: rgb(0xeff1f5), // Zed editor_background（aa-theme-gpui 同值）
         surface_background: rgb(0xe6e9ef),
         elevated_surface_background: rgb(0xffffff),
         element_background: rgb(0xccd0da),
