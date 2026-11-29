@@ -501,9 +501,27 @@ pub fn controls_group<'a, Message: Clone + 'a>(
     buttons: &[Option<WindowControl>; MAX_BUTTONS_PER_SIDE],
     map: &dyn Fn(WindowControl) -> Message,
 ) -> Option<Element<'a, Message>> {
+    controls_group_with_padding(
+        theme,
+        buttons,
+        map,
+        iced::Padding::from([0.0, CAPTION_GROUP_PADDING]),
+    )
+}
+
+/// 与 [`controls_group`] 相同，但可指定组内边距。
+///
+/// 用途：标题栏让位给侧边栏时，侧边栏 header 画的窗口按钮组离切换按钮太远
+/// （默认左右各 12px），可以只调小靠切换按钮那一侧，右侧仍留 12px 贴窗口边缘。
+pub fn controls_group_with_padding<'a, Message: Clone + 'a>(
+    theme: &'a AppTheme,
+    buttons: &[Option<WindowControl>; MAX_BUTTONS_PER_SIDE],
+    map: &dyn Fn(WindowControl) -> Message,
+    padding: iced::Padding,
+) -> Option<Element<'a, Message>> {
     let mut group = Row::new()
         .spacing(CAPTION_GROUP_SPACING)
-        .padding([0.0, CAPTION_GROUP_PADDING]);
+        .padding(padding);
     let mut any = false;
     for button in buttons.iter().flatten() {
         any = true;
