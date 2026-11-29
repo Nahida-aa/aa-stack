@@ -92,6 +92,11 @@ impl IconName {
             IconName::Copy => Some(include_bytes!("../../../../assets/icons/copy.svg")),
             IconName::XCircle => Some(include_bytes!("../../../../assets/icons/x_circle.svg")),
             IconName::AtSign => Some(include_bytes!("../../../../assets/icons/at_sign.svg")),
+            IconName::Plus => Some(include_bytes!("../../../../assets/icons/plus.svg")),
+            IconName::Send => Some(include_bytes!("../../../../assets/icons/send.svg")),
+            IconName::QueueMessage => Some(include_bytes!(
+                "../../../../assets/icons/queue_message.svg"
+            )),
             IconName::File => Some(include_bytes!("../../../../assets/icons/file.svg")),
             IconName::Code => Some(include_bytes!("../../../../assets/icons/code.svg")),
             IconName::Thread => Some(include_bytes!("../../../../assets/icons/thread.svg")),

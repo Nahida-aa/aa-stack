@@ -25,6 +25,8 @@ pub enum IconButtonStyle {
     Subtle,
     /// 有实体感的 element 底色（Zed 项目头按钮）。
     Element,
+    /// 填充强调色（Zed ButtonStyle::Filled，发送按钮用）。
+    Filled,
 }
 
 /// 图标按钮的形态 —— 与上游 `IconButtonShape` 同名。
@@ -40,6 +42,7 @@ pub enum IconButtonShape {
 /// 一个图标按钮。
 pub struct IconButton<Message> {
     icon: IconName,
+    icon_color: Option<iced::Color>,
     size: IconSize,
     shape: IconButtonShape,
     style: IconButtonStyle,
@@ -51,6 +54,7 @@ impl<Message: Clone> IconButton<Message> {
     pub fn new(icon: IconName, on_press: impl Into<Option<Message>>) -> Self {
         Self {
             icon,
+            icon_color: None,
             size: IconSize::default(),
             shape: IconButtonShape::default(),
             style: IconButtonStyle::default(),
@@ -59,6 +63,12 @@ impl<Message: Clone> IconButton<Message> {
     }
 
     /// 指定图标尺寸。
+    /// 图标染色（未设置时用主题 text 色）。
+    pub fn icon_color(mut self, color: iced::Color) -> Self {
+        self.icon_color = Some(color);
+        self
+    }
+
     pub fn icon_size(mut self, size: IconSize) -> Self {
         self.size = size;
         self
@@ -82,7 +92,8 @@ impl<Message: Clone> IconButton<Message> {
         Message: Clone + 'a,
     {
         let colors = theme.colors();
-        let handle = image_handle(self.icon, self.size, colors.text);
+        let icon_color = self.icon_color.unwrap_or(colors.text);
+        let handle = image_handle(self.icon, self.size, icon_color);
         let icon_px = self.size.pixels();
 
         let (height, padding) = match self.shape {
@@ -108,14 +119,15 @@ impl<Message: Clone> IconButton<Message> {
             .on_press_maybe(self.on_press)
             .style(move |_, status| {
                 let background = match (self.style, status) {
-                    (IconButtonStyle::Element, button::Status::Hovered) => Some(colors.element_background),
-                    (IconButtonStyle::Element, button::Status::Pressed) => Some(colors.element_active),
-                    (_, button::Status::Hovered) => Some(colors.ghost_element_hover),
-                    (_, button::Status::Pressed) => Some(colors.ghost_element_active),
+                    (IconButtonStyle::Filled, _) => Some(iced::Background::Color(colors.text_accent)),
+                    (IconButtonStyle::Element, button::Status::Hovered) => Some(iced::Background::Color(colors.element_background)),
+                    (IconButtonStyle::Element, button::Status::Pressed) => Some(iced::Background::Color(colors.element_active)),
+                    (_, button::Status::Hovered) => Some(iced::Background::Color(colors.ghost_element_hover)),
+                    (_, button::Status::Pressed) => Some(iced::Background::Color(colors.ghost_element_active)),
                     _ => None,
                 };
                 button::Style {
-                    background: background.map(Background::Color),
+                    background,
                     text_color: colors.text,
                     // 上游 ButtonLike::new 默认 rounding = Some(ALL)，即
                     // 四角 rounded_sm（4px）。
