@@ -11,6 +11,7 @@ pub struct Tooltip<'a, Message> {
     meta: Option<String>,
     /// 内部水平偏移在末尾（用于靠右按钮的提示偏左上）。
     trailing: bool,
+    follow_cursor: bool,
 }
 
 impl<'a, Message: Clone + 'a> Tooltip<'a, Message> {
@@ -20,7 +21,14 @@ impl<'a, Message: Clone + 'a> Tooltip<'a, Message> {
             text: text.into(),
             meta: None,
             trailing: false,
+            follow_cursor: false,
         }
+    }
+
+    /// tooltip 从光标处向右上方展开（Zed 状态栏左侧按钮的观感）。
+    pub fn follow_cursor(mut self) -> Self {
+        self.follow_cursor = true;
+        self
     }
 
     /// 把避让指针的水平 padding 放到末尾（提示整体偏左上）。
@@ -41,14 +49,20 @@ impl<'a, Message: Clone + 'a> Tooltip<'a, Message> {
             text: self.text,
             meta: self.meta,
             trailing: self.trailing,
+            follow_cursor: self.follow_cursor,
             position,
         }
     }
 
     pub fn into_element(self, theme: &'a AppTheme) -> Element<'a, Message> {
-        // 状态栏在窗口底部：Zed tooltip 原点 mouse+(1,1) 向下越界后 y 翻到上方，
-        // 左侧按钮 x 保持右移（右上），右侧按钮 x 也翻左（左上）。用 Top + 水平偏移模拟。
-        self.position(Position::Top).into_element(theme)
+        // 状态栏在窗口底部：Zed tooltip y 翻到上方；左侧按钮 x 保持右移 → 右上。
+        // iced 的 Top 是水平居中（正上方），FollowCursor 才是 cursor.x / cursor.y-height。
+        let position = if self.follow_cursor {
+            Position::FollowCursor
+        } else {
+            Position::Top
+        };
+        self.position(position).into_element(theme)
     }
 }
 
@@ -57,6 +71,7 @@ pub struct TooltipPosition<'a, Message> {
     text: String,
     meta: Option<String>,
     trailing: bool,
+    follow_cursor: bool,
     position: Position,
 }
 
