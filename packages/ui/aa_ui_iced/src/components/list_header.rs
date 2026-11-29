@@ -19,6 +19,7 @@ pub struct ListHeader<'a, Message> {
     label: String,
     expanded: Option<bool>,
     selected: bool,
+    hovered: bool,
     on_press: Option<Box<dyn Fn() -> Message + 'a>>,
     on_new: Option<Message>,
     on_more: Option<Message>,
@@ -32,6 +33,7 @@ impl<'a, Message: Clone + 'a> ListHeader<'a, Message> {
             label: label.into(),
             expanded: None,
             selected: false,
+            hovered: false,
             on_press: None,
             on_new: None,
             on_more: None,
@@ -44,9 +46,15 @@ impl<'a, Message: Clone + 'a> ListHeader<'a, Message> {
         self
     }
 
-    /// 当前 active 分组（标题用 `text` 而非 `text_muted`）。
+    /// 当前 active 分组（只影响标题颜色，不画选中底色——Zed 项目头没有 selected 态）。
     pub fn selected(mut self, selected: bool) -> Self {
         self.selected = selected;
+        self
+    }
+
+    /// 整行悬停：Zed 的高亮覆盖整行，不只是名字和折叠箭头。
+    pub fn hovered(mut self, hovered: bool) -> Self {
+        self.hovered = hovered;
         self
     }
 
@@ -84,27 +92,11 @@ impl<'a, Message: Clone + 'a> ListHeader<'a, Message> {
             label_row = label_row.push(Disclosure::new(self.theme, expanded).into_element());
         }
 
-        let background = move |hovered: bool, pressed: bool| {
-            if selected {
-                colors.ghost_element_selected
-            } else if pressed {
-                colors.ghost_element_active
-            } else if hovered {
-                colors.ghost_element_hover
-            } else {
-                iced::Color::TRANSPARENT
-            }
-        };
-
         let left: Element<'a, Message> = match self.on_press {
             Some(handler) => button(label_row)
                 .padding(0)
-                .style(move |_, status| button::Style {
-                    background: Some(background(
-                        matches!(status, button::Status::Hovered),
-                        matches!(status, button::Status::Pressed),
-                    ).into()),
-                    border: iced::Border { radius: 0.0.into(), ..iced::Border::default() },
+                .style(|_, _| button::Style {
+                    background: Some(iced::Color::TRANSPARENT.into()),
                     ..button::Style::default()
                 })
                 .on_press(handler())
@@ -126,12 +118,23 @@ impl<'a, Message: Clone + 'a> ListHeader<'a, Message> {
         }
         let actions: Element<'a, Message> = mouse_area(actions).into();
 
-        row![left, Space::new().width(Length::Fill), actions]
-            .height(31.0)
-            .spacing(6.0)
-            .align_y(Alignment::Center)
-            .padding(iced::Padding { top: 0.0, right: 6.0, bottom: 0.0, left: 8.0 })
-            .into()
+        let hovered = self.hovered;
+        iced::widget::container(
+            row![left, Space::new().width(Length::Fill), actions]
+                .height(31.0)
+                .spacing(6.0)
+                .align_y(Alignment::Center)
+                .padding(iced::Padding { top: 0.0, right: 6.0, bottom: 0.0, left: 8.0 }),
+        )
+        .style(move |_| iced::widget::container::Style {
+            background: Some(if hovered {
+                colors.ghost_element_hover.into()
+            } else {
+                iced::Color::TRANSPARENT.into()
+            }),
+            ..iced::widget::container::Style::default()
+        })
+        .into()
     }
 }
 
