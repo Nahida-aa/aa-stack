@@ -293,6 +293,8 @@ pub struct TitleBar<'a, Message> {
     fullscreen: bool,
     button_layout: Option<WindowButtonLayout>,
     left: Vec<Element<'a, Message>>,
+    /// 居中内容（Zed 设置窗口标题栏的窗口标题）。
+    center: Vec<Element<'a, Message>>,
     right: Vec<Element<'a, Message>>,
     on_drag: Option<Message>,
     /// 双击标题栏空白处（Zed Linux: `zoom_window()` 切换最大化）。
@@ -314,6 +316,7 @@ impl<'a, Message> TitleBar<'a, Message> {
             fullscreen: false,
             button_layout: None,
             left: Vec::new(),
+            center: Vec::new(),
             right: Vec::new(),
             on_drag: None,
             on_double_click: None,
@@ -386,6 +389,12 @@ impl<'a, Message> TitleBar<'a, Message> {
     }
 
     /// 加一条右侧内容（协作者、状态、用户菜单……）。
+    /// 居中内容（如窗口标题）。
+    pub fn center(mut self, content: impl Into<Element<'a, Message>>) -> Self {
+        self.center.push(content.into());
+        self
+    }
+
     pub fn right(mut self, content: impl Into<Element<'a, Message>>) -> Self {
         self.right.push(content.into());
         self
@@ -473,6 +482,10 @@ impl<'a, Message> TitleBar<'a, Message> {
             content = content.push(left);
         }
         content = content.extend(self.left);
+        content = content.push(space::horizontal());
+        for element in self.center {
+            content = content.push(element);
+        }
         content = content.push(space::horizontal());
         // 右槽：成员间距 gap_1（4px）+ 右缘 pr_1（4px），与上游右组
         // `h_flex().pr_1().gap_1()` 同款。

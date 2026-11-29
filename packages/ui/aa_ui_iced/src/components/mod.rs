@@ -8,3 +8,4 @@ pub mod icon_button;
 pub mod popover_menu;
 pub mod label;
 pub mod title_bar;
+pub mod tree_view_item;

@@ -19,6 +19,7 @@ pub use components::icon::{Icon, IconSize};
 pub use components::icon_button::{IconButton, IconButtonShape};
 pub use components::label::LabelSize;
 pub use components::popover_menu::{PopoverAnchor, PopoverMenu};
+pub use components::tree_view_item::TreeViewItem;
 pub use components::title_bar::{
     TitleBar, WindowButtonLayout, WindowControl, CAPTION_GROUP_PADDING, controls_group,
     controls_group_with_padding, platform_title_bar_height,

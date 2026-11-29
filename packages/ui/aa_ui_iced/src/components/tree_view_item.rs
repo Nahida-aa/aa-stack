@@ -1,0 +1,141 @@
+//! 树形列表项 —— 对应 Zed `crates/ui/src/components/tree_view_item.rs`。
+//!
+//! 设置窗口左侧导航用的两级行：root 行带展开箭头，子行带缩进竖线。
+//! 尺寸/取色照 Zed：h=28px、pl_0p5=2px、pr_1=4px、gap_2=8px、
+//! rounded_sm=4px、选中底色 `element_active`、hover `element_hover`。
+
+use aa_theme_iced::Theme as AppTheme;
+use iced::widget::{Space, container, mouse_area, row, text};
+use iced::{Alignment, Element, Length};
+
+use crate::components::icon::{Icon, IconSize};
+
+/// 一个树形条目。
+pub struct TreeViewItem<Message> {
+    label: String,
+    /// 0 = root（画箭头），>0 = 子项（画缩进竖线）。
+    indent: usize,
+    /// Some = 可展开，bool 为当前展开态。
+    expanded: Option<bool>,
+    selected: bool,
+    on_press: Option<Message>,
+    on_toggle: Option<Message>,
+}
+
+impl<Message: Clone> TreeViewItem<Message> {
+    pub fn new(label: impl Into<String>) -> Self {
+        Self {
+            label: label.into(),
+            indent: 0,
+            expanded: None,
+            selected: false,
+            on_press: None,
+            on_toggle: None,
+        }
+    }
+
+    /// 层级（0 = root）。
+    pub fn indent(mut self, indent: usize) -> Self {
+        self.indent = indent;
+        self
+    }
+
+    /// root 行的展开态；传了才会画箭头。
+    pub fn expanded(mut self, expanded: bool) -> Self {
+        self.expanded = Some(expanded);
+        self
+    }
+
+    pub fn selected(mut self, selected: bool) -> Self {
+        self.selected = selected;
+        self
+    }
+
+    pub fn on_press(mut self, message: Message) -> Self {
+        self.on_press = Some(message);
+        self
+    }
+
+    pub fn on_toggle(mut self, message: Message) -> Self {
+        self.on_toggle = Some(message);
+        self
+    }
+
+    pub fn into_element<'a>(self, theme: &'a AppTheme) -> Element<'a, Message>
+    where
+        Message: 'a,
+    {
+        let colors = theme.colors();
+        let selected = self.selected;
+        let mut content = row![]
+            .height(28.0)
+            .align_y(Alignment::Center)
+            .spacing(8.0)
+            .padding(iced::Padding {
+                top: 0.0,
+                right: 4.0,
+                bottom: 0.0,
+                left: 2.0 + self.indent as f32 * 22.0,
+            });
+
+        if let Some(expanded) = self.expanded {
+            let icon = Icon::new(if expanded {
+                aa_icons::IconName::ChevronDown
+            } else {
+                aa_icons::IconName::ChevronRight
+            })
+            .size(IconSize::XSmall)
+            .color(colors.text_muted)
+            .into_element(theme);
+            content = content.push(if let Some(toggle) = self.on_toggle {
+                mouse_area(icon).on_press(toggle).into()
+            } else {
+                icon
+            });
+        } else if self.indent > 0 {
+            // 子项缩进竖线（Zed indentation_line）。
+            content = content.push(
+                container(Space::new().width(1.0).height(28.0))
+                    .style(move |_| container::Style {
+                        background: Some(iced::Background::Color(iced::Color {
+                            a: 0.5,
+                            ..colors.border
+                        })),
+                        ..container::Style::default()
+                    }),
+            );
+        }
+
+        content = content.push(
+            text(self.label).size(13.).color(if selected {
+                colors.text
+            } else {
+                colors.text_muted
+            }),
+        );
+
+        let item = container(content)
+            .width(Length::Fill)
+            .style(move |_| container::Style {
+                background: if selected {
+                    Some(iced::Background::Color(iced::Color {
+                        a: 0.5,
+                        ..colors.element_active
+                    }))
+                } else {
+                    None
+                },
+                border: iced::Border {
+                    color: iced::Color::TRANSPARENT,
+                    width: 1.0,
+                    radius: 4.0.into(),
+                },
+                ..container::Style::default()
+            });
+        if let Some(message) = self.on_press {
+            mouse_area(item).on_press(message).into()
+        } else {
+            item.into()
+        }
+    }
+}
