@@ -5,7 +5,7 @@
 //! rounded_sm=4px、选中底色 `element_active`、hover `element_hover`。
 
 use aa_theme_iced::Theme as AppTheme;
-use iced::widget::{Space, container, mouse_area, row, text};
+use iced::widget::{Space, button, container, mouse_area, row, text};
 use iced::{Alignment, Element, Length};
 
 use crate::components::icon::{Icon, IconSize};
@@ -114,28 +114,37 @@ impl<Message: Clone> TreeViewItem<Message> {
             }),
         );
 
-        let item = container(content)
+        // Zed：hover 用 element_hover；选中用 element_active@0.5 + border@0.4。
+        let selected_border = iced::Color {
+            a: 0.4,
+            ..colors.border
+        };
+        let item = button(content)
             .width(Length::Fill)
-            .style(move |_| container::Style {
-                background: if selected {
-                    Some(iced::Background::Color(iced::Color {
+            .padding(0)
+            .on_press_maybe(self.on_press)
+            .style(move |_, status: button::Status| button::Style {
+                background: match status {
+                    button::Status::Hovered | button::Status::Pressed => {
+                        Some(iced::Background::Color(colors.element_hover))
+                    }
+                    _ if selected => Some(iced::Background::Color(iced::Color {
                         a: 0.5,
                         ..colors.element_active
-                    }))
-                } else {
-                    None
+                    })),
+                    _ => None,
                 },
                 border: iced::Border {
-                    color: iced::Color::TRANSPARENT,
+                    color: if selected {
+                        selected_border
+                    } else {
+                        iced::Color::TRANSPARENT
+                    },
                     width: 1.0,
                     radius: 4.0.into(),
                 },
-                ..container::Style::default()
+                ..button::Style::default()
             });
-        if let Some(message) = self.on_press {
-            mouse_area(item).on_press(message).into()
-        } else {
-            item.into()
-        }
+        item.into()
     }
 }
