@@ -67,6 +67,7 @@ impl<Message: Clone> TreeViewItem<Message> {
     {
         let colors = theme.colors();
         let selected = self.selected;
+        // Zed：pl_0p5 = 2px、pr_1 = 4px、gap_2 = 8px、h = 28px。
         let mut content = row![]
             .height(28.0)
             .align_y(Alignment::Center)
@@ -75,11 +76,13 @@ impl<Message: Clone> TreeViewItem<Message> {
                 top: 0.0,
                 right: 4.0,
                 bottom: 0.0,
-                left: 2.0 + self.indent as f32 * 22.0,
+                left: 2.0,
             });
 
         if let Some(expanded) = self.expanded {
-            let icon = Icon::new(if expanded {
+            // Zed Disclosure = IconButton(Small 14px + px_1 左右各 4px) = 22px。
+            // 裸 Icon 会让 label 左移 8px，和 Zed 对不上。
+            let icon: Element<'a, Message> = Icon::new(if expanded {
                 aa_icons::IconName::ChevronDown
             } else {
                 aa_icons::IconName::ChevronRight
@@ -87,27 +90,39 @@ impl<Message: Clone> TreeViewItem<Message> {
             .size(IconSize::Small)
             .color(colors.text_muted)
             .into_element(theme);
-            content = content.push(if let Some(toggle) = self.on_toggle {
-                mouse_area(icon).on_press(toggle).into()
+            let chevron = container(icon)
+                .width(22.0)
+                .align_x(Alignment::Center)
+                .height(28.0)
+                .align_y(Alignment::Center);
+            if let Some(toggle) = self.on_toggle {
+                let element: Element<'a, Message> = mouse_area(chevron).on_press(toggle).into();
+                content = content.push(element);
             } else {
-                icon
-            });
+                content = content.push(chevron);
+            }
         } else if self.indent > 0 {
-            // 子项缩进竖线（Zed indentation_line）。
+            // Zed indentation_line：22px 盒子居中 1px 竖线，不是裸 1px。
+            let line = container(Space::new().width(1.0).height(28.0))
+                .style(move |_| container::Style {
+                    background: Some(iced::Background::Color(iced::Color {
+                        a: 0.5,
+                        ..colors.border
+                    })),
+                    ..container::Style::default()
+                });
             content = content.push(
-                container(Space::new().width(1.0).height(28.0))
-                    .style(move |_| container::Style {
-                        background: Some(iced::Background::Color(iced::Color {
-                            a: 0.5,
-                            ..colors.border
-                        })),
-                        ..container::Style::default()
-                    }),
+                container(line)
+                    .width(22.0)
+                    .height(28.0)
+                    .align_x(Alignment::Center)
+                    .align_y(Alignment::Center),
             );
         }
 
         content = content.push(
-            text(self.label).size(13.).color(if selected {
+            // Zed Label::new 用 TextSize::Default = 14px。
+            text(self.label).size(14.).color(if selected {
                 colors.text
             } else {
                 colors.text_muted
