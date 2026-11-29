@@ -24,13 +24,11 @@ pub fn prompt_editor<'a, Message: Clone + 'a>(
             bottom: 8.0,
             left: 10.0,
         })
+        // Zed 的 message editor 没有自己的盒子：整条输入区提供 editor_background，
+        // 编辑器本身透明无边框。
         .style(move |_, _| text_editor::Style {
-            background: iced::Background::Color(colors.editor_background),
-            border: iced::Border {
-                color: colors.border,
-                width: 1.0,
-                radius: 6.0.into(),
-            },
+            background: iced::Background::Color(iced::Color::TRANSPARENT),
+            border: iced::Border::default(),
             placeholder: colors.text_placeholder,
             value: colors.text,
             selection: colors.text_accent,
