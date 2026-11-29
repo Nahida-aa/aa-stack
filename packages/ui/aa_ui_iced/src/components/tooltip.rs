@@ -51,8 +51,10 @@ pub struct TooltipPosition<'a, Message> {
 impl<'a, Message: Clone + 'a> TooltipPosition<'a, Message> {
     pub fn into_element(self, theme: &'a AppTheme) -> Element<'a, Message> {
         let colors = theme.colors();
+        // Zed tooltip_container: pl_2 + pt_2p5 —— 相对锚点右移 8px。
         let mut label_row = iced::widget::row![
-            iced::widget::text(self.text).size(12.).color(colors.text)
+            iced::widget::Space::new().width(8.0),
+            iced::widget::text(self.text).size(12.).color(colors.text),
         ]
         .spacing(8)
         .align_y(iced::Alignment::Center);
@@ -77,7 +79,7 @@ impl<'a, Message: Clone + 'a> TooltipPosition<'a, Message> {
             ..iced::widget::container::Style::default()
         });
         tooltip::Tooltip::new(self.content, label, self.position)
-            .gap(6.0)
+            .gap(10.0) // Zed pt_2p5
             .into()
     }
 }

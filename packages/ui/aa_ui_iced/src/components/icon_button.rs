@@ -119,7 +119,10 @@ impl<Message: Clone> IconButton<Message> {
             .on_press_maybe(self.on_press)
             .style(move |_, status| {
                 let background = match (self.style, status) {
-                    (IconButtonStyle::Filled, _) => Some(iced::Background::Color(colors.text_accent)),
+                    // Zed ButtonStyle::Filled = element_background（不是 accent）。
+                    (IconButtonStyle::Filled, _) => {
+                        Some(iced::Background::Color(colors.element_background))
+                    }
                     (IconButtonStyle::Element, button::Status::Hovered) => Some(iced::Background::Color(colors.element_background)),
                     (IconButtonStyle::Element, button::Status::Pressed) => Some(iced::Background::Color(colors.element_active)),
                     (_, button::Status::Hovered) => Some(iced::Background::Color(colors.ghost_element_hover)),
