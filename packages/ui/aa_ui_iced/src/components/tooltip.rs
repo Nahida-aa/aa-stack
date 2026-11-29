@@ -85,15 +85,18 @@ impl<'a, Message: Clone + 'a> TooltipPosition<'a, Message> {
             iced::widget::text(self.text).size(14.).color(colors.text),
         );
         if let Some(meta) = self.meta {
-            label_row = label_row.push(crate::components::keybinding_hint::keycaps(meta, theme));
+            // Zed Tooltip: meta 是 Small(12px) muted 文字，不是键帽框。
+            label_row = label_row.push(
+                iced::widget::text(meta).size(12.).color(colors.text_muted),
+            );
         }
         let label = iced::widget::container(
             iced::widget::container(label_row).padding(iced::Padding {
-                // 气泡自身 py_1/px_2：上 4 / 左 8；去掉外层 pl_2/pt_2p5 的空白。
-                top: 4.0,
-                right: 8.0,
-                bottom: 4.0,
-                left: 8.0,
+                // 内部留白：文字不要贴着边框（对称，不产生左上偏移的空白）。
+                top: 8.0,
+                right: 12.0,
+                bottom: 8.0,
+                left: 12.0,
             }),
         )
         .style(move |_| iced::widget::container::Style {
@@ -106,7 +109,7 @@ impl<'a, Message: Clone + 'a> TooltipPosition<'a, Message> {
             ..iced::widget::container::Style::default()
         });
         tooltip::Tooltip::new(self.content, label, self.position)
-            .gap(1.0) // Zed: mouse_position + (1px, 1px)
+            .gap(6.0) // 气泡与锚点之间留一点空隙（iced-kit 同款）
             .into()
     }
 }
