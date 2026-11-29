@@ -76,19 +76,15 @@ impl IconName {
             IconName::MagnifyingGlass => Some(include_bytes!(
                 "../../../../assets/icons/magnifying_glass.svg"
             )),
-            IconName::FolderAdd => Some(include_bytes!(
-                "../../../../assets/icons/folder_add.svg"
-            )),
+            IconName::FolderAdd => Some(include_bytes!("../../../../assets/icons/folder_add.svg")),
             // Zed Project Panel 按钮用的图标（project_panel.rs:8302 / tooltip "Project Panel"）。
-            IconName::FileTree => Some(include_bytes!(
-                "../../../../assets/icons/file_tree.svg"
-            )),
+            IconName::FileTree => Some(include_bytes!("../../../../assets/icons/file_tree.svg")),
             // 正负号（上加号/下减号）图标，用作 Changes Panel 按钮。
             IconName::Diff => Some(include_bytes!("../../../../assets/icons/diff.svg")),
             IconName::Settings => Some(include_bytes!("../../../../assets/icons/settings.svg")),
-            IconName::ChevronRight => Some(include_bytes!(
-                "../../../../assets/icons/chevron_right.svg"
-            )),
+            IconName::ChevronRight => {
+                Some(include_bytes!("../../../../assets/icons/chevron_right.svg"))
+            }
             IconName::Copy => Some(include_bytes!("../../../../assets/icons/copy.svg")),
             IconName::XCircle => Some(include_bytes!("../../../../assets/icons/x_circle.svg")),
             IconName::AtSign => Some(include_bytes!("../../../../assets/icons/at_sign.svg")),
@@ -97,16 +93,16 @@ impl IconName {
             IconName::Maximize => Some(include_bytes!("../../../../assets/icons/maximize.svg")),
             IconName::Minimize => Some(include_bytes!("../../../../assets/icons/minimize.svg")),
             IconName::Send => Some(include_bytes!("../../../../assets/icons/send.svg")),
-            IconName::QueueMessage => Some(include_bytes!(
-                "../../../../assets/icons/queue_message.svg"
-            )),
+            IconName::QueueMessage => {
+                Some(include_bytes!("../../../../assets/icons/queue_message.svg"))
+            }
             IconName::File => Some(include_bytes!("../../../../assets/icons/file.svg")),
             IconName::Code => Some(include_bytes!("../../../../assets/icons/code.svg")),
             IconName::Thread => Some(include_bytes!("../../../../assets/icons/thread.svg")),
             IconName::Image => Some(include_bytes!("../../../../assets/icons/image.svg")),
-            IconName::CursorIBeam => Some(include_bytes!(
-                "../../../../assets/icons/cursor_i_beam.svg"
-            )),
+            IconName::CursorIBeam => {
+                Some(include_bytes!("../../../../assets/icons/cursor_i_beam.svg"))
+            }
             // 侧栏项目头的 + / ··· 按钮（对应 Zed project header）。
             IconName::Plus => Some(include_bytes!("../../../../assets/icons/plus.svg")),
             IconName::Crosshair => Some(include_bytes!("../../../../assets/icons/crosshair.svg")),
@@ -126,6 +122,25 @@ impl IconName {
             IconName::ThreadsSidebarRightClosed => Some(include_bytes!(
                 "../../../../assets/icons/threads_sidebar_right_closed.svg"
             )),
+            // 环境机器 / agent 图标（线程行第二行用；与 t3code 的
+            // EnvironmentMachineIcon / provider icon 同款语义）。
+            IconName::MachineServer => Some(include_bytes!(
+                "../../../../assets/icons/machine_server.svg"
+            )),
+            IconName::MachineCloud => {
+                Some(include_bytes!("../../../../assets/icons/machine_cloud.svg"))
+            }
+            IconName::MachineDesktop => Some(include_bytes!(
+                "../../../../assets/icons/machine_desktop.svg"
+            )),
+            IconName::MachineLaptop => Some(include_bytes!(
+                "../../../../assets/icons/machine_laptop.svg"
+            )),
+            IconName::Linux => Some(include_bytes!("../../../../assets/icons/linux.svg")),
+            IconName::AiZed => Some(include_bytes!("../../../../assets/icons/ai_zed.svg")),
+            IconName::AiOpenCode => {
+                Some(include_bytes!("../../../../assets/icons/ai_open_code.svg"))
+            }
             _ => None,
         }
     }

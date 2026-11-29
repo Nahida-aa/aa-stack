@@ -73,6 +73,9 @@ pub struct ThreadItem<'a, Message> {
     icon: &'a str,
     icon_color: Option<Color>,
     title: String,
+    /// 整行内容的内边距；None 用默认 [4, 6]。
+    /// 想让 hover 背景铺满侧栏时，设这里而不是在外层再包 container。
+    content_padding: Option<iced::Padding>,
     timestamp: Option<String>,
     /// 第二行的自定义内容（环境 / agent / 状态等）。设置后优先于 `timestamp`。
     meta: Option<Element<'a, Message>>,
@@ -94,6 +97,7 @@ impl<'a, Message> ThreadItem<'a, Message> {
             icon,
             icon_color: None,
             title: String::new(),
+            content_padding: None,
             timestamp: None,
             meta: None,
             status: AgentThreadStatus::default(),
@@ -113,6 +117,13 @@ impl<'a, Message> ThreadItem<'a, Message> {
     /// 行标题。
     pub fn title(mut self, title: impl Into<String>) -> Self {
         self.title = title.into();
+        self
+    }
+
+    /// 整行内容的内边距。按钮背景覆盖整个 item 宽度，所以设这里才能让
+    /// hover / selected 背景铺满外层容器（外层不要再包带 padding 的 container）。
+    pub fn padding(mut self, padding: iced::Padding) -> Self {
+        self.content_padding = Some(padding);
         self
     }
 
@@ -170,6 +181,7 @@ impl<'a, Message: Clone + 'a> ThreadItem<'a, Message> {
             icon,
             icon_color,
             title,
+            content_padding,
             timestamp,
             meta,
             status,
@@ -198,14 +210,21 @@ impl<'a, Message: Clone + 'a> ThreadItem<'a, Message> {
                 );
         }
 
-        let mut top = row![text(icon).size(14.).color(icon_color), lines.width(Fill)]
-            .spacing(8)
-            .align_y(Alignment::Center);
+        // 空 icon = 不画行首图标（也不会留 8px 的假间距）。
+        let mut top = if icon.is_empty() {
+            row![lines.width(Fill)].align_y(Alignment::Center)
+        } else {
+            row![text(icon).size(14.).color(icon_color), lines.width(Fill)]
+                .spacing(8)
+                .align_y(Alignment::Center)
+        };
         if let Some(indicator) = status.indicator() {
             top = top.push(text(indicator).size(12.).color(status.color(theme)));
         }
 
-        let content = container(top).padding([4, 6]).width(Fill);
+        let content = container(top)
+            .padding(content_padding.unwrap_or_else(|| iced::Padding::from([4.0, 6.0])))
+            .width(Fill);
 
         // 底色走 zed 的 ghost 令牌：选中 → `ghost_element_selected`，悬停/按下 →
         // `ghost_element_hover` / `ghost_element_active`。这三个都是**半透明**的
