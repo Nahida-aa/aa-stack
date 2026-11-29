@@ -19,9 +19,10 @@ pub use components::dropdown::Dropdown;
 pub use components::disclosure::Disclosure;
 pub use components::icon::{Icon, IconSize};
 pub use components::list_header::ListHeader;
-pub use components::icon_button::{IconButton, IconButtonShape};
+pub use components::icon_button::{IconButton, IconButtonShape, IconButtonStyle};
 pub use components::label::LabelSize;
 pub use components::popover_menu::{PopoverAnchor, PopoverMenu};
+pub use components::settings_section_header::SettingsSectionHeader;
 pub use components::tree_view_item::TreeViewItem;
 pub use components::title_bar::{
     TitleBar, WindowButtonLayout, WindowControl, CAPTION_GROUP_PADDING, controls_group,
