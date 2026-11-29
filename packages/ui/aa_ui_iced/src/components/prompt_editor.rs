@@ -20,7 +20,7 @@ pub fn prompt_editor<'a, Message: Clone + 'a>(
     text_editor(content)
         .id(id)
         // Zed message_editor.rs:2122：agent_buffer_font_size(12px) + 等宽 buffer font。
-        .font(iced::Font::MONOSPACE)
+        .font(iced::Font::with_name("Lilex"))
         .size(12.0)
         // Zed buffer_line_height "comfortable" = 1.618 倍行高。
         .line_height(iced::advanced::text::LineHeight::Relative(1.618))
@@ -49,4 +49,26 @@ pub fn prompt_editor<'a, Message: Clone + 'a>(
             selection: colors.text_accent,
         })
         .into()
+}
+
+/// 加载 aa-stack 随附的字体：Lilex（编辑器等宽，Zed Mono 同源）与 IBM Plex Sans（UI）。
+/// iced 按 family name 查找已加载字体。
+pub fn load_fonts() -> iced::Task<()> {
+    let lilex = iced::font::load(include_bytes!(
+        "../../../../../assets/fonts/lilex/Lilex-Regular.ttf"
+    ) as &'static [u8])
+    .map(|result| {
+        if let Err(error) = result {
+            eprintln!("Lilex 字体加载失败：{error:?}");
+        }
+    });
+    let plex = iced::font::load(include_bytes!(
+        "../../../../../assets/fonts/ibm-plex-sans/IBMPlexSans-Regular.ttf"
+    ) as &'static [u8])
+    .map(|result| {
+        if let Err(error) = result {
+            eprintln!("IBM Plex Sans 字体加载失败：{error:?}");
+        }
+    });
+    iced::Task::batch([lilex, plex])
 }
