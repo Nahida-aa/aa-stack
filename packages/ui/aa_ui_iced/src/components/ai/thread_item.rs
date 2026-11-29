@@ -74,6 +74,8 @@ pub struct ThreadItem<'a, Message> {
     icon_color: Option<Color>,
     title: String,
     timestamp: Option<String>,
+    /// 第二行的自定义内容（环境 / agent / 状态等）。设置后优先于 `timestamp`。
+    meta: Option<Element<'a, Message>>,
     status: AgentThreadStatus,
     selected: bool,
     focused: bool,
@@ -93,6 +95,7 @@ impl<'a, Message> ThreadItem<'a, Message> {
             icon_color: None,
             title: String::new(),
             timestamp: None,
+            meta: None,
             status: AgentThreadStatus::default(),
             selected: false,
             focused: false,
@@ -116,6 +119,13 @@ impl<'a, Message> ThreadItem<'a, Message> {
     /// 行尾小字（Zed 传的是已经格式化好的时间，这里同样只负责显示）。
     pub fn timestamp(mut self, timestamp: impl Into<String>) -> Self {
         self.timestamp = Some(timestamp.into());
+        self
+    }
+
+    /// 第二行内容：调用方自己组合（`Element`），用于环境图标/名字、agent 图标、
+    /// 右侧状态等比纯时间戳更丰富的信息。设置后 [`Self::timestamp`] 不再显示。
+    pub fn meta(mut self, meta: Element<'a, Message>) -> Self {
+        self.meta = Some(meta);
         self
     }
 
@@ -161,6 +171,7 @@ impl<'a, Message: Clone + 'a> ThreadItem<'a, Message> {
             icon_color,
             title,
             timestamp,
+            meta,
             status,
             selected,
             focused,
@@ -172,7 +183,9 @@ impl<'a, Message: Clone + 'a> ThreadItem<'a, Message> {
         let icon_color = icon_color.unwrap_or(colors.icon_muted);
 
         let mut lines = column![text(title).size(14.).width(Fill)].spacing(1);
-        if let Some(timestamp) = timestamp {
+        if let Some(meta) = meta {
+            lines = lines.push(meta);
+        } else if let Some(timestamp) = timestamp {
             // iced 的 `text` 只能给固定颜色，按主题取色得借容器的 `text_color`
             // 往下传（`text_color` 会作用到子元素里的文字）。
             lines =
