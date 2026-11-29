@@ -56,6 +56,10 @@ pub struct ContextMenuEntry<Message> {
     disabled: bool,
     /// 勾选态（Zed `toggleable_entry`，在条目末尾画 ✓）。
     selected: bool,
+    /// 左侧图标（Zed `.icon(...)`）。
+    icon: Option<aa_icons::IconName>,
+    /// 尾部提示文字（快捷键/描述）。
+    end_slot: Option<String>,
 }
 
 impl<Message> ContextMenuEntry<Message> {
@@ -66,12 +70,26 @@ impl<Message> ContextMenuEntry<Message> {
             message: None,
             disabled: false,
             selected: false,
+            icon: None,
+            end_slot: None,
         }
     }
 
     /// 点这条时产出的消息。不设就是不可点（配合 [`ContextMenuEntry::disabled`] 用）。
     pub fn on_press(mut self, message: Message) -> Self {
         self.message = Some(message);
+        self
+    }
+
+    /// 左侧图标（对应 Zed `ContextMenuEntry::icon`）。
+    pub fn icon(mut self, icon: aa_icons::IconName) -> Self {
+        self.icon = Some(icon);
+        self
+    }
+
+    /// 条目尾部的提示文字（对应 Zed `end_slot_title`）。
+    pub fn end_slot(mut self, text: impl Into<String>) -> Self {
+        self.end_slot = Some(text.into());
         self
     }
 
@@ -250,9 +268,20 @@ fn render_entry<'a, Message: Clone + 'a>(
         colors.text
     };
 
-    let mut row = iced::widget::row![text(entry.label.clone()).size(13.).color(text_color)]
-        .spacing(8)
-        .align_y(iced::Alignment::Center);
+    let mut row = iced::widget::row![].spacing(8).align_y(iced::Alignment::Center);
+    if let Some(icon) = entry.icon {
+        row = row.push(
+            crate::components::icon::Icon::new(icon)
+                .size(crate::components::icon::IconSize::XSmall)
+                .color(colors.text_muted)
+                .into_element(theme),
+        );
+    }
+    row = row.push(text(entry.label.clone()).size(13.).color(text_color));
+    row = row.push(iced::widget::Space::new().width(iced::Length::Fill));
+    if let Some(end) = &entry.end_slot {
+        row = row.push(text(end.clone()).size(11.).color(colors.text_muted));
+    }
     if entry.selected {
         row = row.push(text("✓").size(13.).color(colors.text_accent));
     }
