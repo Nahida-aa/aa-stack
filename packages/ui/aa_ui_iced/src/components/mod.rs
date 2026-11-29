@@ -21,5 +21,6 @@ pub mod scrollable;
 pub mod settings_input_field;
 pub mod switch;
 pub mod title_bar;
+pub mod toast;
 pub mod tooltip;
 pub mod tree_view_item;

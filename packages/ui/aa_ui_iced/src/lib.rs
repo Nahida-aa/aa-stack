@@ -33,6 +33,7 @@ pub use components::scrollable::Scrollable;
 pub use components::settings_input_field::SettingsInputField;
 pub use components::switch::Switch;
 pub use components::tooltip::Tooltip;
+pub use components::toast::{Toast, overlay as toast_overlay};
 pub use components::tree_view_item::TreeViewItem;
 pub use components::tooltip::tooltip;
 pub use components::title_bar::{
