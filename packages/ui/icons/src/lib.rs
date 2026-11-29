@@ -69,6 +69,7 @@ impl IconName {
                 Some(include_bytes!("../../../../assets/icons/generic_close.svg"))
             }
             IconName::Close => Some(include_bytes!("../../../../assets/icons/close.svg")),
+            IconName::Folder => Some(include_bytes!("../../../../assets/icons/folder.svg")),
             IconName::Menu => Some(include_bytes!("../../../../assets/icons/menu.svg")),
             IconName::ChevronDown => {
                 Some(include_bytes!("../../../../assets/icons/chevron_down.svg"))
