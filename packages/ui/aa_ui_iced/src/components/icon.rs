@@ -58,6 +58,8 @@ impl IconSize {
 pub struct Icon {
     icon: IconName,
     size: IconSize,
+    /// 染色（Zed `Icon::color`）；None 用主题 text 色。
+    color: Option<iced::Color>,
 }
 
 impl Icon {
@@ -66,6 +68,7 @@ impl Icon {
         Self {
             icon,
             size: IconSize::default(),
+            color: None,
         }
     }
 
@@ -75,13 +78,20 @@ impl Icon {
         self
     }
 
+    /// 指定图标颜色（对应 Zed `Icon::color`）。
+    pub fn color(mut self, color: iced::Color) -> Self {
+        self.color = Some(color);
+        self
+    }
+
     /// 渲染成元素；`theme` 用于取文本色令牌（= 上游 `Color::Default`）。
     pub fn into_element<'a, Message: Clone + 'a>(
         self,
         theme: &'a AppTheme,
     ) -> Element<'a, Message> {
         let colors = theme.colors();
-        iced::widget::image::Image::new(image_handle(self.icon, self.size, colors.text))
+        let color = self.color.unwrap_or(colors.text);
+        iced::widget::image::Image::new(image_handle(self.icon, self.size, color))
             .width(Length::Fixed(self.size.pixels()))
             .height(Length::Fixed(self.size.pixels()))
             .into()
