@@ -5,5 +5,6 @@ pub mod button;
 pub mod context_menu;
 pub mod icon;
 pub mod icon_button;
+pub mod popover_menu;
 pub mod label;
 pub mod title_bar;
