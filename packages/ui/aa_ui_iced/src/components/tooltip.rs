@@ -36,8 +36,8 @@ impl<'a, Message: Clone + 'a> Tooltip<'a, Message> {
     }
 
     pub fn into_element(self, theme: &'a AppTheme) -> Element<'a, Message> {
-        // Zed tooltip 出现在元素上方；iced 默认 Bottom 会看起来不对。
-        self.position(Position::Top).into_element(theme)
+        // Zed tooltip 原点 = 鼠标位置 + (1px, 1px)，即在指针右下方（window.rs:4253）。
+        self.position(Position::Bottom).into_element(theme)
     }
 }
 
@@ -51,7 +51,7 @@ pub struct TooltipPosition<'a, Message> {
 impl<'a, Message: Clone + 'a> TooltipPosition<'a, Message> {
     pub fn into_element(self, theme: &'a AppTheme) -> Element<'a, Message> {
         let colors = theme.colors();
-        // Zed tooltip_container: pl_2 + pt_2p5 —— 相对锚点右移 8px。
+        // Zed tooltip_container: pl_2 + pt_2p5（内部避开指针的 padding）。
         let mut label_row = iced::widget::row![
             iced::widget::Space::new().width(8.0),
             iced::widget::text(self.text).size(12.).color(colors.text),
@@ -63,9 +63,9 @@ impl<'a, Message: Clone + 'a> TooltipPosition<'a, Message> {
         }
         let label = iced::widget::container(
             iced::widget::container(label_row).padding(iced::Padding {
-                top: 5.0,
+                top: 10.0,
                 right: 8.0,
-                bottom: 5.0,
+                bottom: 4.0,
                 left: 8.0,
             }),
         )
@@ -79,7 +79,7 @@ impl<'a, Message: Clone + 'a> TooltipPosition<'a, Message> {
             ..iced::widget::container::Style::default()
         });
         tooltip::Tooltip::new(self.content, label, self.position)
-            .gap(10.0) // Zed pt_2p5
+            .gap(1.0) // Zed: mouse_position + (1px, 1px)
             .into()
     }
 }
