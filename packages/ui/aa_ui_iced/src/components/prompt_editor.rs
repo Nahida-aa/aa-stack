@@ -22,6 +22,8 @@ pub fn prompt_editor<'a, Message: Clone + 'a>(
         // Zed message_editor.rs:2122：agent_buffer_font_size(12px) + 等宽 buffer font。
         .font(iced::Font::MONOSPACE)
         .size(12.0)
+        // Zed buffer_line_height "comfortable" = 1.618 倍行高。
+        .line_height(iced::advanced::text::LineHeight::Relative(1.618))
         // 长路径/URL 等单个「词」也要折行：WordOrGlyph（默认 Word 不会拆超长词）。
         .wrapping(iced::advanced::text::Wrapping::WordOrGlyph)
         .height(iced::Length::Fixed(
