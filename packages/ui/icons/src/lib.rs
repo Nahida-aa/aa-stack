@@ -93,6 +93,7 @@ impl IconName {
             IconName::XCircle => Some(include_bytes!("../../../../assets/icons/x_circle.svg")),
             IconName::AtSign => Some(include_bytes!("../../../../assets/icons/at_sign.svg")),
             IconName::Plus => Some(include_bytes!("../../../../assets/icons/plus.svg")),
+            IconName::Crosshair => Some(include_bytes!("../../../../assets/icons/crosshair.svg")),
             IconName::Maximize => Some(include_bytes!("../../../../assets/icons/maximize.svg")),
             IconName::Minimize => Some(include_bytes!("../../../../assets/icons/minimize.svg")),
             IconName::Send => Some(include_bytes!("../../../../assets/icons/send.svg")),
@@ -108,6 +109,7 @@ impl IconName {
             )),
             // 侧栏项目头的 + / ··· 按钮（对应 Zed project header）。
             IconName::Plus => Some(include_bytes!("../../../../assets/icons/plus.svg")),
+            IconName::Crosshair => Some(include_bytes!("../../../../assets/icons/crosshair.svg")),
             IconName::Maximize => Some(include_bytes!("../../../../assets/icons/maximize.svg")),
             IconName::Minimize => Some(include_bytes!("../../../../assets/icons/minimize.svg")),
             IconName::Ellipsis => Some(include_bytes!("../../../../assets/icons/ellipsis.svg")),

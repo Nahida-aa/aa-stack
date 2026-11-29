@@ -43,6 +43,9 @@ pub enum IconButtonShape {
 pub struct IconButton<Message> {
     icon: IconName,
     icon_color: Option<iced::Color>,
+    /// toggle 选中时的图标色（Zed selected_icon_color）。
+    selected_icon_color: Option<iced::Color>,
+    toggled: bool,
     size: IconSize,
     shape: IconButtonShape,
     style: IconButtonStyle,
@@ -55,6 +58,8 @@ impl<Message: Clone> IconButton<Message> {
         Self {
             icon,
             icon_color: None,
+            selected_icon_color: None,
+            toggled: false,
             size: IconSize::default(),
             shape: IconButtonShape::default(),
             style: IconButtonStyle::default(),
@@ -66,6 +71,18 @@ impl<Message: Clone> IconButton<Message> {
     /// 图标染色（未设置时用主题 text 色）。
     pub fn icon_color(mut self, color: iced::Color) -> Self {
         self.icon_color = Some(color);
+        self
+    }
+
+    /// toggle 开启时的图标色。
+    pub fn selected_icon_color(mut self, color: iced::Color) -> Self {
+        self.selected_icon_color = Some(color);
+        self
+    }
+
+    /// 切换态（对应 Zed IconButton::toggle_state）。
+    pub fn toggle_state(mut self, toggled: bool) -> Self {
+        self.toggled = toggled;
         self
     }
 
@@ -92,7 +109,13 @@ impl<Message: Clone> IconButton<Message> {
         Message: Clone + 'a,
     {
         let colors = theme.colors();
-        let icon_color = self.icon_color.unwrap_or(colors.text);
+        let icon_color = if self.toggled {
+            self.selected_icon_color
+                .or(self.icon_color)
+                .unwrap_or(colors.text)
+        } else {
+            self.icon_color.unwrap_or(colors.text)
+        };
         let handle = image_handle(self.icon, self.size, icon_color);
         let icon_px = self.size.pixels();
 
@@ -121,6 +144,9 @@ impl<Message: Clone> IconButton<Message> {
                 let background = match (self.style, status) {
                     // Zed ButtonStyle::Filled = element_background（不是 accent）。
                     (IconButtonStyle::Filled, _) => {
+                        Some(iced::Background::Color(colors.element_background))
+                    }
+                    (_, _) if self.toggled => {
                         Some(iced::Background::Color(colors.element_background))
                     }
                     (IconButtonStyle::Element, button::Status::Hovered) => Some(iced::Background::Color(colors.element_background)),
