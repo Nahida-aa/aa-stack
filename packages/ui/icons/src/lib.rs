@@ -79,6 +79,10 @@ impl IconName {
             IconName::FolderAdd => Some(include_bytes!(
                 "../../../../assets/icons/folder_add.svg"
             )),
+            // Zed Project Panel 按钮用的图标（project_panel.rs:8302 / tooltip "Project Panel"）。
+            IconName::FileTree => Some(include_bytes!(
+                "../../../../assets/icons/file_tree.svg"
+            )),
             // 侧边栏切换（标题栏按钮）：展开态 = 面板里带线程列表，收起态 = 空面板。
             IconName::ThreadsSidebarLeftOpen => Some(include_bytes!(
                 "../../../../assets/icons/threads_sidebar_left_open.svg"
