@@ -9,6 +9,8 @@ pub struct Tooltip<'a, Message> {
     text: String,
     /// 快捷键提示（Zed `Tooltip::with_meta` 的第二段）。
     meta: Option<String>,
+    /// 内部水平偏移在末尾（用于靠右按钮的提示偏左上）。
+    trailing: bool,
 }
 
 impl<'a, Message: Clone + 'a> Tooltip<'a, Message> {
@@ -17,7 +19,14 @@ impl<'a, Message: Clone + 'a> Tooltip<'a, Message> {
             content: content.into(),
             text: text.into(),
             meta: None,
+            trailing: false,
         }
+    }
+
+    /// 把避让指针的水平 padding 放到末尾（提示整体偏左上）。
+    pub fn trailing(mut self) -> Self {
+        self.trailing = true;
+        self
     }
 
     /// 右侧附一段快捷键提示（渲染成键帽）。
@@ -31,13 +40,15 @@ impl<'a, Message: Clone + 'a> Tooltip<'a, Message> {
             content: self.content,
             text: self.text,
             meta: self.meta,
+            trailing: self.trailing,
             position,
         }
     }
 
     pub fn into_element(self, theme: &'a AppTheme) -> Element<'a, Message> {
-        // Zed tooltip 原点 = 鼠标位置 + (1px, 1px)，即在指针右下方（window.rs:4253）。
-        self.position(Position::Bottom).into_element(theme)
+        // 状态栏在窗口底部：Zed tooltip 原点 mouse+(1,1) 向下越界后 y 翻到上方，
+        // 左侧按钮 x 保持右移（右上），右侧按钮 x 也翻左（左上）。用 Top + 水平偏移模拟。
+        self.position(Position::Top).into_element(theme)
     }
 }
 
@@ -45,6 +56,7 @@ pub struct TooltipPosition<'a, Message> {
     content: Element<'a, Message>,
     text: String,
     meta: Option<String>,
+    trailing: bool,
     position: Position,
 }
 
@@ -52,14 +64,20 @@ impl<'a, Message: Clone + 'a> TooltipPosition<'a, Message> {
     pub fn into_element(self, theme: &'a AppTheme) -> Element<'a, Message> {
         let colors = theme.colors();
         // Zed tooltip_container: pl_2 + pt_2p5（内部避开指针的 padding）。
-        let mut label_row = iced::widget::row![
-            iced::widget::Space::new().width(8.0),
+        let mut label_row = iced::widget::row![]
+            .spacing(8)
+            .align_y(iced::Alignment::Center);
+        if !self.trailing {
+            label_row = label_row.push(iced::widget::Space::new().width(8.0));
+        }
+        label_row = label_row.push(
             iced::widget::text(self.text).size(12.).color(colors.text),
-        ]
-        .spacing(8)
-        .align_y(iced::Alignment::Center);
+        );
         if let Some(meta) = self.meta {
             label_row = label_row.push(crate::components::keybinding_hint::keycaps(meta, theme));
+        }
+        if self.trailing {
+            label_row = label_row.push(iced::widget::Space::new().width(8.0));
         }
         let label = iced::widget::container(
             iced::widget::container(label_row).padding(iced::Padding {
