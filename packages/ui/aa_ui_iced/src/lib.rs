@@ -18,7 +18,7 @@ pub use components::context_menu::{ContextMenu, ContextMenuEntry};
 pub use components::icon::{Icon, IconSize};
 pub use components::icon_button::{IconButton, IconButtonShape};
 pub use components::label::LabelSize;
-pub use components::popover_menu::PopoverMenu;
+pub use components::popover_menu::{PopoverAnchor, PopoverMenu};
 pub use components::title_bar::{
     TitleBar, WindowButtonLayout, WindowControl, controls_group, platform_title_bar_height,
 };
