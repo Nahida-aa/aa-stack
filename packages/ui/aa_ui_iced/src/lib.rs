@@ -15,6 +15,7 @@ pub mod components;
 pub use components::ai::{AgentThreadStatus, ThreadItem};
 pub use components::button::Button;
 pub use components::context_menu::{ContextMenu, ContextMenuEntry};
+pub use components::dropdown::Dropdown;
 pub use components::disclosure::Disclosure;
 pub use components::icon::{Icon, IconSize};
 pub use components::list_header::ListHeader;

@@ -54,6 +54,8 @@ pub struct ContextMenuEntry<Message> {
     label: String,
     message: Option<Message>,
     disabled: bool,
+    /// 勾选态（Zed `toggleable_entry`，在条目末尾画 ✓）。
+    selected: bool,
 }
 
 impl<Message> ContextMenuEntry<Message> {
@@ -63,12 +65,19 @@ impl<Message> ContextMenuEntry<Message> {
             label: label.into(),
             message: None,
             disabled: false,
+            selected: false,
         }
     }
 
     /// 点这条时产出的消息。不设就是不可点（配合 [`ContextMenuEntry::disabled`] 用）。
     pub fn on_press(mut self, message: Message) -> Self {
         self.message = Some(message);
+        self
+    }
+
+    /// 勾选态（列表末尾画 ✓）。
+    pub fn selected(mut self, selected: bool) -> Self {
+        self.selected = selected;
         self
     }
 
@@ -241,9 +250,15 @@ fn render_entry<'a, Message: Clone + 'a>(
         colors.text
     };
 
-    let label = text(entry.label.clone()).size(13.).color(text_color);
+    let mut row = iced::widget::row![text(entry.label.clone()).size(13.).color(text_color)]
+        .spacing(8)
+        .align_y(iced::Alignment::Center);
+    if entry.selected {
+        row = row.push(text("✓").size(13.).color(colors.text_accent));
+    }
+    let label = container(row).padding(ITEM_PADDING).width(Fill);
 
-    button(container(label).padding(ITEM_PADDING).width(Fill))
+    button(label)
         .padding(0)
         .width(Fill)
         .style(move |_, status| {

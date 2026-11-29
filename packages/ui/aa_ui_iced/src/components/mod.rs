@@ -3,6 +3,7 @@
 pub mod ai;
 pub mod button;
 pub mod context_menu;
+pub mod dropdown;
 pub mod disclosure;
 pub mod list_header;
 pub mod icon;
