@@ -23,3 +23,45 @@ impl LabelSize {
         }
     }
 }
+
+use aa_theme_iced::Theme as AppTheme;
+use iced::widget::text;
+use iced::{Color, Element};
+
+/// 文字标签 —— 对应 Zed `ui::Label`。
+pub struct Label {
+    text: String,
+    size: LabelSize,
+    color: Option<Color>,
+}
+
+impl Label {
+    pub fn new(text: impl Into<String>) -> Self {
+        Self {
+            text: text.into(),
+            size: LabelSize::default(),
+            color: None,
+        }
+    }
+
+    pub fn size(mut self, size: LabelSize) -> Self {
+        self.size = size;
+        self
+    }
+
+    pub fn color(mut self, color: Color) -> Self {
+        self.color = Some(color);
+        self
+    }
+
+    pub fn into_element<'a, Message: Clone + 'a>(
+        self,
+        theme: &'a AppTheme,
+    ) -> Element<'a, Message> {
+        let colors = theme.colors();
+        text(self.text)
+            .size(self.size.pixels())
+            .color(self.color.unwrap_or(colors.text))
+            .into()
+    }
+}

@@ -20,9 +20,12 @@ pub use components::disclosure::Disclosure;
 pub use components::icon::{Icon, IconSize};
 pub use components::list_header::ListHeader;
 pub use components::icon_button::{IconButton, IconButtonShape, IconButtonStyle};
-pub use components::label::LabelSize;
+pub use components::divider::{Divider, DividerDirection};
+pub use components::keybinding_hint::KeybindingHint;
+pub use components::label::{Label, LabelSize};
 pub use components::popover_menu::{PopoverAnchor, PopoverMenu};
 pub use components::settings_section_header::SettingsSectionHeader;
+pub use components::setting_item::SettingItem;
 pub use components::tree_view_item::TreeViewItem;
 pub use components::tooltip::tooltip;
 pub use components::title_bar::{

@@ -5,10 +5,12 @@
 //! iced 侧没有 faded 令牌，用 `border_variant` 代替。
 
 use aa_theme_iced::Theme as AppTheme;
-use iced::widget::{column, row, rule, text};
+use iced::widget::{column, row};
 use iced::{Alignment, Element, Length};
 
+use crate::components::divider::Divider;
 use crate::components::icon::{Icon, IconSize};
+use crate::components::label::{Label, LabelSize};
 
 /// 设置页分组标题（标题下方带横线）。
 pub struct SettingsSectionHeader {
@@ -44,14 +46,14 @@ impl SettingsSectionHeader {
                     .into_element(theme),
             );
         }
-        label_row = label_row.push(text(self.label).size(12.).color(colors.text_muted));
+        label_row = label_row.push(
+            Label::new(self.label)
+                .size(LabelSize::Small)
+                .color(colors.text_muted)
+                .into_element(theme),
+        );
 
-        let divider = rule::horizontal(1.0).style(move |_| rule::Style {
-            color: colors.border_variant,
-            radius: 0.0.into(),
-            fill_mode: rule::FillMode::Full,
-            snap: true,
-        });
+        let divider = Divider::horizontal().faded().into_element(theme);
 
         column![label_row, divider]
             .spacing(6)

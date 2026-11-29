@@ -3,13 +3,16 @@
 pub mod ai;
 pub mod button;
 pub mod context_menu;
+pub mod divider;
 pub mod dropdown;
 pub mod disclosure;
 pub mod list_header;
 pub mod icon;
 pub mod icon_button;
+pub mod keybinding_hint;
 pub mod popover_menu;
 pub mod settings_section_header;
+pub mod setting_item;
 pub mod label;
 pub mod title_bar;
 pub mod tooltip;
