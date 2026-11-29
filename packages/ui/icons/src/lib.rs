@@ -83,6 +83,8 @@ impl IconName {
             IconName::FileTree => Some(include_bytes!(
                 "../../../../assets/icons/file_tree.svg"
             )),
+            // 正负号（上加号/下减号）图标，用作 Changes Panel 按钮。
+            IconName::Diff => Some(include_bytes!("../../../../assets/icons/diff.svg")),
             // 侧边栏切换（标题栏按钮）：展开态 = 面板里带线程列表，收起态 = 空面板。
             IconName::ThreadsSidebarLeftOpen => Some(include_bytes!(
                 "../../../../assets/icons/threads_sidebar_left_open.svg"
