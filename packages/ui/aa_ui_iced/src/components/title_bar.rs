@@ -448,7 +448,6 @@ impl<'a, Message> TitleBar<'a, Message> {
                 _ => (None, None),
             };
         let has_left_controls = left_controls.is_some();
-        let has_right_controls = right_controls.is_some();
 
         let mut content = row![]
             .height(Length::Fixed(height))
@@ -462,8 +461,11 @@ impl<'a, Message> TitleBar<'a, Message> {
                 } else {
                     TITLE_BAR_LEFT_PADDING
                 },
-                // 右：有按钮组时归零（组内 px_3）；无则 4px（上游右组 pr_1）。
-                right: if has_right_controls { 0.0 } else { 4.0 },
+                // 右：始终归零 —— Zed 的 PlatformTitleBar 外层没有右 padding；
+                // 右缘的 4px 是右侧内容槽自己的 pr_1（见下方 right_slot），
+                // 加上按钮组自身的 px_3 12px。之前这里在无按钮组时再补 4px 是重复的，
+                // 导致侧边栏开关时 Settings/切换按钮横跳 4px。
+                right: 0.0,
                 bottom: 0.0,
             });
 
