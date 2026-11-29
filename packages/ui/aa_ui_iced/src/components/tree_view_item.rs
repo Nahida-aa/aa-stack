@@ -5,7 +5,7 @@
 //! rounded_sm=4px、选中底色 `element_active`、hover `element_hover`。
 
 use aa_theme_iced::Theme as AppTheme;
-use iced::widget::{Space, button, container, mouse_area, row, text};
+use iced::widget::{Space, button, container, row, text};
 use iced::{Alignment, Element, Length};
 
 use crate::components::icon::{Icon, IconSize};
@@ -96,7 +96,24 @@ impl<Message: Clone> TreeViewItem<Message> {
                 .height(28.0)
                 .align_y(Alignment::Center);
             if let Some(toggle) = self.on_toggle {
-                let element: Element<'a, Message> = mouse_area(chevron).on_press(toggle).into();
+                // Zed Disclosure = IconButton：hover 时按钮自身有底色。
+                let element: Element<'a, Message> = button(chevron)
+                    .padding(0)
+                    .on_press(toggle)
+                    .style(move |_, status| button::Style {
+                        background: match status {
+                            button::Status::Hovered | button::Status::Pressed => {
+                                Some(iced::Background::Color(colors.ghost_element_hover))
+                            }
+                            _ => None,
+                        },
+                        border: iced::Border {
+                            radius: 4.0.into(),
+                            ..iced::Border::default()
+                        },
+                        ..button::Style::default()
+                    })
+                    .into();
                 content = content.push(element);
             } else {
                 content = content.push(chevron);
