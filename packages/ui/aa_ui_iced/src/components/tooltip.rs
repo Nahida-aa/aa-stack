@@ -7,6 +7,8 @@ use iced::Element;
 pub struct Tooltip<'a, Message> {
     content: Element<'a, Message>,
     text: String,
+    /// 快捷键提示（Zed `Tooltip::with_meta` 的第二段）。
+    meta: Option<String>,
 }
 
 impl<'a, Message: Clone + 'a> Tooltip<'a, Message> {
@@ -14,13 +16,21 @@ impl<'a, Message: Clone + 'a> Tooltip<'a, Message> {
         Self {
             content: content.into(),
             text: text.into(),
+            meta: None,
         }
+    }
+
+    /// 右侧附一段快捷键提示（渲染成键帽）。
+    pub fn meta(mut self, meta: impl Into<String>) -> Self {
+        self.meta = Some(meta.into());
+        self
     }
 
     pub fn position(self, position: Position) -> TooltipPosition<'a, Message> {
         TooltipPosition {
             content: self.content,
             text: self.text,
+            meta: self.meta,
             position,
         }
     }
@@ -33,17 +43,23 @@ impl<'a, Message: Clone + 'a> Tooltip<'a, Message> {
 pub struct TooltipPosition<'a, Message> {
     content: Element<'a, Message>,
     text: String,
+    meta: Option<String>,
     position: Position,
 }
 
 impl<'a, Message: Clone + 'a> TooltipPosition<'a, Message> {
     pub fn into_element(self, theme: &'a AppTheme) -> Element<'a, Message> {
         let colors = theme.colors();
+        let mut label_row = iced::widget::row![
+            iced::widget::text(self.text).size(12.).color(colors.text)
+        ]
+        .spacing(8)
+        .align_y(iced::Alignment::Center);
+        if let Some(meta) = self.meta {
+            label_row = label_row.push(crate::components::keybinding_hint::keycaps(meta, theme));
+        }
         let label = iced::widget::container(
-            iced::widget::container(
-                iced::widget::text(self.text).size(12.).color(colors.text),
-            )
-            .padding(iced::Padding {
+            iced::widget::container(label_row).padding(iced::Padding {
                 top: 5.0,
                 right: 8.0,
                 bottom: 5.0,

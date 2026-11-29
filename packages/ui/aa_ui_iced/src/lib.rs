@@ -14,6 +14,7 @@ pub mod components;
 
 pub use components::ai::{AgentThreadStatus, ThreadItem};
 pub use components::button::Button;
+pub use components::context_chip::ContextChip;
 pub use components::context_menu::{ContextMenu, ContextMenuEntry};
 pub use components::copy_button::CopyButton;
 pub use components::dropdown::Dropdown;

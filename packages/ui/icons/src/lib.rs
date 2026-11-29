@@ -91,6 +91,7 @@ impl IconName {
             )),
             IconName::Copy => Some(include_bytes!("../../../../assets/icons/copy.svg")),
             IconName::XCircle => Some(include_bytes!("../../../../assets/icons/x_circle.svg")),
+            IconName::AtSign => Some(include_bytes!("../../../../assets/icons/at_sign.svg")),
             // 侧栏项目头的 + / ··· 按钮（对应 Zed project header）。
             IconName::Plus => Some(include_bytes!("../../../../assets/icons/plus.svg")),
             IconName::Ellipsis => Some(include_bytes!("../../../../assets/icons/ellipsis.svg")),
