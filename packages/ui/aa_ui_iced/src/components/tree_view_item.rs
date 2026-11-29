@@ -76,7 +76,8 @@ impl<Message: Clone> TreeViewItem<Message> {
                 top: 0.0,
                 right: 4.0,
                 bottom: 0.0,
-                left: 2.0,
+                // 视觉对齐：按钮离行左边缘比 Zed 的 pl_0p5(2px) 再远一档。
+                left: 4.0,
             });
 
         if let Some(expanded) = self.expanded {
