@@ -136,6 +136,12 @@ impl IconName {
             IconName::MachineLaptop => Some(include_bytes!(
                 "../../../../assets/icons/machine_laptop.svg"
             )),
+            IconName::MachineMacMini => Some(include_bytes!(
+                "../../../../assets/icons/machine_mac_mini.svg"
+            )),
+            IconName::MachineMacStudio => Some(include_bytes!(
+                "../../../../assets/icons/machine_mac_studio.svg"
+            )),
             IconName::Linux => Some(include_bytes!("../../../../assets/icons/linux.svg")),
             IconName::AiZed => Some(include_bytes!("../../../../assets/icons/ai_zed.svg")),
             IconName::AiOpenCode => {
