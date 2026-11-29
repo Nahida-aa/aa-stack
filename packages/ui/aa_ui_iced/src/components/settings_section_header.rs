@@ -47,9 +47,11 @@ impl SettingsSectionHeader {
             );
         }
         label_row = label_row.push(
+            // Zed SettingsSectionHeader 用 buffer_font（编辑器字体）。
             Label::new(self.label)
                 .size(LabelSize::Small)
                 .color(colors.text_muted)
+                .buffer_font()
                 .into_element(theme),
         );
 

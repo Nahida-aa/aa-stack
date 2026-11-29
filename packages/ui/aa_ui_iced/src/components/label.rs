@@ -29,13 +29,15 @@ impl LabelSize {
 
 use aa_theme_iced::Theme as AppTheme;
 use iced::widget::text;
-use iced::{Color, Element};
+use iced::{Color, Element, Font};
+use std::sync::OnceLock;
 
 /// 文字标签 —— 对应 Zed `ui::Label`。
 pub struct Label {
     text: String,
     size: LabelSize,
     color: Option<Color>,
+    buffer_font: bool,
 }
 
 impl Label {
@@ -44,6 +46,7 @@ impl Label {
             text: text.into(),
             size: LabelSize::default(),
             color: None,
+            buffer_font: false,
         }
     }
 
@@ -57,14 +60,35 @@ impl Label {
         self
     }
 
+    /// 用编辑器字体（对应 Zed `.buffer_font(cx)`）。
+    pub fn buffer_font(mut self) -> Self {
+        self.buffer_font = true;
+        self
+    }
+
     pub fn into_element<'a, Message: Clone + 'a>(
         self,
         theme: &'a AppTheme,
     ) -> Element<'a, Message> {
         let colors = theme.colors();
-        text(self.text)
+        let mut label = text(self.text)
             .size(self.size.pixels())
-            .color(self.color.unwrap_or(colors.text))
-            .into()
+            .color(self.color.unwrap_or(colors.text));
+        if self.buffer_font {
+            label = label.font(buffer_font());
+        }
+        label.into()
     }
+}
+
+
+/// 编辑器字体（Zed `buffer_font`）。由宿主注册一次；未注册时回退默认字体。
+static BUFFER_FONT: OnceLock<Font> = OnceLock::new();
+
+pub fn set_buffer_font(font: Font) {
+    let _ = BUFFER_FONT.set(font);
+}
+
+pub fn buffer_font() -> Font {
+    *BUFFER_FONT.get().unwrap_or(&Font::DEFAULT)
 }
