@@ -98,32 +98,39 @@ impl Icon {
     }
 }
 
-/// (图标, 尺寸, 染色 RGB) → 2× 超采样纹理的缓存。
-static IMAGE_CACHE: OnceLock<Mutex<HashMap<(IconName, IconSize, [u8; 3]), image::Handle>>> =
+/// (图标, 尺寸, 染色 RGB, alpha) → 2× 超采样纹理的缓存。
+static IMAGE_CACHE: OnceLock<Mutex<HashMap<(IconName, IconSize, [u8; 3], u8), image::Handle>>> =
     OnceLock::new();
 
 /// 图标的 image handle：按「显示边长 × 2」光栅化（gpui
-/// `SMOOTH_SVG_SCALE_FACTOR` 同款超采样），RGB 染成 `color`、保留 alpha。
+/// `SMOOTH_SVG_SCALE_FACTOR` 同款超采样），RGB 染成 `color`，并把 `color.a`
+/// 乘进光栅结果的 alpha —— 和 gpui `Icon::color(Color::Muted.opacity(0.5))`
+/// 一样是真正的透明度，不是用底色混出的假暗色。
 pub fn image_handle(icon: IconName, size: IconSize, color: iced::Color) -> image::Handle {
     let color_rgb: [u8; 3] = [
         (color.r * 255.0) as u8,
         (color.g * 255.0) as u8,
         (color.b * 255.0) as u8,
     ];
+    let alpha = (color.a * 255.0).round() as u8;
     let cache = IMAGE_CACHE.get_or_init(|| Mutex::new(HashMap::new()));
     cache
         .lock()
         .expect("图标缓存锁")
-        .entry((icon, size, color_rgb))
+        .entry((icon, size, color_rgb, alpha))
         .or_insert_with(|| {
             let raster_px = (size.pixels() * 2.0) as u32;
-            let (w, h, bytes) = icon
+            let (w, h, mut bytes) = icon
                 .rasterize_svg(
                     icon.svg_bytes().expect("图标未随 aa_icons 内嵌"),
                     raster_px,
                     color_rgb,
                 )
                 .expect("图标光栅化失败");
+            // rasterize_svg 输出非预乘 RGBA：只缩放 alpha 通道。
+            for pixel in bytes.chunks_exact_mut(4) {
+                pixel[3] = ((pixel[3] as u16 * alpha as u16) / 255) as u8;
+            }
             image::Handle::from_rgba(w, h, bytes)
         })
         .clone()
