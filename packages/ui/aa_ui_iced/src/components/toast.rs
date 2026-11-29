@@ -10,19 +10,50 @@ use aa_theme_iced::Theme as AppTheme;
 use iced::widget::{button, container, mouse_area, row, text};
 use iced::{Alignment, Element, Fill};
 
-/// 一条 toast（Zed `ActiveToast` 的显示部分）。
+use crate::components::icon::IconSize;
+
+/// toast 的语义（Zed `MessageNotification` 的 Info / Error 图标）。
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum ToastKind {
+    #[default]
+    Info,
+    Error,
+}
+
+/// 一条 toast（Zed `ActiveToast` + `MessageNotification` 的显示部分）。
 #[derive(Debug, Clone, PartialEq)]
 pub struct Toast<Message> {
     pub message: String,
+    /// 有值时显示 CopyButton（Zed `copy_text`，普通 Toast 不设）。
+    pub copy_text: Option<String>,
     pub action: Option<(String, Message)>,
+    pub kind: ToastKind,
 }
 
 impl<Message: Clone> Toast<Message> {
     pub fn new(message: impl Into<String>) -> Self {
         Self {
             message: message.into(),
+            copy_text: None,
             action: None,
+            kind: ToastKind::Info,
         }
+    }
+
+    /// 错误通知：Error 图标 + 可复制原文（Zed workspace_error 那类）。
+    pub fn error(message: impl Into<String>) -> Self {
+        let message = message.into();
+        Self {
+            copy_text: Some(message.clone()),
+            message,
+            action: None,
+            kind: ToastKind::Error,
+        }
+    }
+
+    pub fn copy_text(mut self, text: impl Into<String>) -> Self {
+        self.copy_text = Some(text.into());
+        self
     }
 
     pub fn action(mut self, label: impl Into<String>, message: Message) -> Self {
@@ -37,6 +68,7 @@ pub fn overlay<'a, Message: Clone + 'a>(
     toast: Option<&'a Toast<Message>>,
     on_dismiss: Message,
     on_hover: impl Fn(bool) -> Message + 'a,
+    on_copy: impl Fn(String) -> Message + 'a,
 ) -> Element<'a, Message> {
     let Some(toast) = toast else {
         return container(iced::widget::Space::new())
@@ -46,9 +78,22 @@ pub fn overlay<'a, Message: Clone + 'a>(
     };
     let colors = theme.colors();
 
-    let mut content = row![text(toast.message.clone()).size(13.).color(colors.text)]
-        .spacing(12)
-        .align_y(Alignment::Center);
+    let mut content = row![].spacing(12).align_y(Alignment::Center);
+    if toast.kind == ToastKind::Error {
+        content = content.push(
+            crate::components::icon::Icon::new(aa_icons::IconName::XCircle)
+                .size(IconSize::Small)
+                .color(colors.text_accent) // Zed Color::Error 近似
+                .into_element(theme),
+        );
+    }
+    content = content.push(text(toast.message.clone()).size(13.).color(colors.text));
+    if let Some(copy_text) = &toast.copy_text {
+        content = content.push(
+            crate::components::copy_button::CopyButton::new(on_copy(copy_text.clone()))
+                .into_element(theme),
+        );
+    }
     if let Some((label, message)) = &toast.action {
         content = content.push(
             button(text(label.clone()).size(12.))

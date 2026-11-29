@@ -3,6 +3,7 @@
 pub mod ai;
 pub mod button;
 pub mod context_menu;
+pub mod copy_button;
 pub mod divider;
 pub mod dropdown;
 pub mod disclosure;
