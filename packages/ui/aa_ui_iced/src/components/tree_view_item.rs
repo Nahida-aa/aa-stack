@@ -158,21 +158,30 @@ impl<Message: Clone> TreeViewItem<Message> {
             .height(28.0) // 显式固定行高，避免相邻行出现布局间隙
             .padding(0)
             .on_press_maybe(self.on_press)
-            .style(move |_, status: button::Status| button::Style {
-                background: match status {
-                    button::Status::Hovered | button::Status::Pressed => {
-                        Some(iced::Background::Color(colors.element_hover))
-                    }
+            .style(move |_, status: button::Status| {
+                let hovered = matches!(
+                    status,
+                    button::Status::Hovered | button::Status::Pressed
+                );
+                button::Style {
+                background: if hovered {
+                    Some(iced::Background::Color(colors.element_hover))
+                } else if selected {
                     // gpui 的 opacity(0.5) 是**乘** alpha（0.30*0.5=0.15），
                     // 不是覆盖成 0.5——否则选中色和 element_hover 几乎一样。
-                    _ if selected => Some(iced::Background::Color(iced::Color {
+                    Some(iced::Background::Color(iced::Color {
                         a: colors.element_active.a * 0.5,
                         ..colors.element_active
-                    })),
-                    _ => None,
+                    }))
+                } else {
+                    None
                 },
                 border: iced::Border {
-                    color: if selected {
+                    // hover 时让边框环和底色同色，否则 iced 把背景画在 border
+                    // 内侧、透明边框会显得高亮比选中态内缩一圈。
+                    color: if hovered {
+                        colors.element_hover
+                    } else if selected {
                         selected_border
                     } else {
                         iced::Color::TRANSPARENT
@@ -180,7 +189,8 @@ impl<Message: Clone> TreeViewItem<Message> {
                     width: 1.0,
                     radius: 4.0.into(),
                 },
-                ..button::Style::default()
+                    ..button::Style::default()
+                }
             });
         item.into()
     }
