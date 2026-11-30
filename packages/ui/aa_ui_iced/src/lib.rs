@@ -26,7 +26,7 @@ pub use components::divider::{Divider, DividerDirection};
 pub use components::keybinding_hint::KeybindingHint;
 pub use components::label::{Label, LabelSize, buffer_font, set_buffer_font};
 pub use components::popover_menu::{PopoverAnchor, PopoverMenu};
-pub use components::prompt_editor::{load_fonts, prompt_editor};
+pub use components::message_editor::{load_fonts, message_editor};
 pub use components::settings_section_header::SettingsSectionHeader;
 pub use components::settings_sub_section::SettingsSubSection;
 pub use components::setting_item::SettingItem;

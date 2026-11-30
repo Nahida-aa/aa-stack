@@ -1,4 +1,4 @@
-//! agent 输入框的多行编辑器 —— 对应 Zed `PromptEditor` / iced-kit composer。
+//! agent 消息编辑器的多行编辑区 —— 对应 Zed `MessageEditor` / iced-kit composer。
 //!
 //! 底层用 iced `text_editor`，样式取 `editor_background`（和编辑器/终端同色）。
 
@@ -6,7 +6,7 @@ use aa_theme_iced::Theme as AppTheme;
 use iced::widget::text_editor;
 use iced::Element;
 
-pub fn prompt_editor<'a, Message: Clone + 'a>(
+pub fn message_editor<'a, Message: Clone + 'a>(
     id: iced::widget::Id,
     content: &'a text_editor::Content,
     placeholder: &'a str,

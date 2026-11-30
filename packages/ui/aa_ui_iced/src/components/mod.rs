@@ -13,7 +13,7 @@ pub mod icon;
 pub mod icon_button;
 pub mod keybinding_hint;
 pub mod popover_menu;
-pub mod prompt_editor;
+pub mod message_editor;
 pub mod settings_section_header;
 pub mod settings_sub_section;
 pub mod setting_item;
