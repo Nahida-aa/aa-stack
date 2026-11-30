@@ -15,6 +15,7 @@ pub mod keybinding_hint;
 pub mod popover_menu;
 pub mod prompt_editor;
 pub mod settings_section_header;
+pub mod settings_sub_section;
 pub mod setting_item;
 pub mod label;
 pub mod banner;

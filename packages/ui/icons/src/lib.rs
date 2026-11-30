@@ -74,6 +74,10 @@ impl IconName {
             IconName::ChevronDown => {
                 Some(include_bytes!("../../../../assets/icons/chevron_down.svg"))
             }
+            // picker 触发器（Zed `render_picker_trigger_button` 的 ChevronUpDown）。
+            IconName::ChevronUpDown => {
+                Some(include_bytes!("../../../../assets/icons/chevron_up_down.svg"))
+            }
             IconName::GitBranch => Some(include_bytes!("../../../../assets/icons/git_branch.svg")),
             IconName::MagnifyingGlass => Some(include_bytes!(
                 "../../../../assets/icons/magnifying_glass.svg"

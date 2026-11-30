@@ -60,11 +60,12 @@ impl SettingsSectionHeader {
         column![label_row, divider]
             .spacing(6)
             .width(Length::Fill)
+            // Zed `px_8` = 32px（不是 8px：gpui 的 spacing 单位是 4px）。
             .padding(iced::Padding {
                 top: 0.0,
-                right: 8.0,
+                right: 32.0,
                 bottom: 0.0,
-                left: 8.0,
+                left: 32.0,
             })
             .into()
     }
