@@ -66,6 +66,11 @@ pub const RIGHT_SLOT_SPACING: f32 = 4.0;
 /// 右组的右缘内边距（zed 右组的 `pr_1()`，4px）。
 pub const RIGHT_SLOT_PADDING: f32 = 4.0;
 
+/// **主动审美修改**：右侧窗口按钮组与相邻按钮之间的组内边距。
+/// Zed 是组内 `px_3`(12) + 右槽 `pr_1`(4) = 16px；这里改成 8 + 4 = **12px**。
+/// 只调靠内容那一侧，贴窗口边缘仍是 12px。
+pub const RIGHT_CONTROLS_INNER_PADDING: f32 = 8.0;
+
 /// 平台标题栏高度。
 ///
 /// 与 zed 的 `platform_title_bar_height` 同公式：`1.75 × rem`，下限 34px（Windows
@@ -452,7 +457,18 @@ impl<'a, Message> TitleBar<'a, Message> {
             match (show_controls, self.on_window_control.as_deref()) {
                 (true, Some(map)) => (
                     (!self.hide_left_controls).then(|| controls_group(self.theme, &layout.left, map)).flatten(),
-                    (!self.hide_right_controls).then(|| controls_group(self.theme, &layout.right, map)).flatten(),
+                    // 主动审美修改：与右槽 4px 相加后间距 12px（Zed 原为 16px）。
+                    (!self.hide_right_controls).then(|| {
+                        controls_group_with_padding(
+                            self.theme,
+                            &layout.right,
+                            map,
+                            iced::Padding {
+                                left: RIGHT_CONTROLS_INNER_PADDING,
+                                ..iced::Padding::from([0.0, CAPTION_GROUP_PADDING])
+                            },
+                        )
+                    }).flatten(),
                 ),
                 _ => (None, None),
             };
