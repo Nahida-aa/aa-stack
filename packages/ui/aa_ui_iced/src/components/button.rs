@@ -37,6 +37,8 @@ pub struct Button<Message> {
     start_icon: Option<(IconName, bool)>,
     end_icon: Option<IconName>,
     on_press: Option<Message>,
+    /// 对应 Zed `Button::full_width()`。
+    full_width: bool,
 }
 
 impl<Message: Clone> Button<Message> {
@@ -48,6 +50,7 @@ impl<Message: Clone> Button<Message> {
             start_icon: None,
             end_icon: None,
             on_press: on_press.into(),
+            full_width: false,
         }
     }
 
@@ -74,6 +77,12 @@ impl<Message: Clone> Button<Message> {
     /// `IconName::ChevronDown` + `IconSize::XSmall`）。
     pub fn end_icon(mut self, icon: IconName) -> Self {
         self.end_icon = Some(icon);
+        self
+    }
+
+    /// 撑满父容器宽度（Zed `Button::full_width()`）。
+    pub fn full_width(mut self) -> Self {
+        self.full_width = true;
         self
     }
 
@@ -108,7 +117,11 @@ impl<Message: Clone> Button<Message> {
             content = content.push(icon_svg(icon, false));
         }
 
-        button(content)
+        let mut button = button(content);
+        if self.full_width {
+            button = button.width(Length::Fill);
+        }
+        button
             .height(Length::Fixed(BUTTON_HEIGHT))
             .padding([0.0, BUTTON_PADDING_HORIZONTAL])
             .on_press_maybe(self.on_press)
