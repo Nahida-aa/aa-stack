@@ -37,6 +37,10 @@ pub struct Button<Message> {
     start_icon: Option<(IconName, bool)>,
     end_icon: Option<IconName>,
     on_press: Option<Message>,
+    /// 双击按钮时产生的消息（例如标题栏标题双击进入编辑）。
+    /// 用内容上的 `mouse_area` 实现：必须在 button 内部，否则 button 的
+    /// `on_press` 捕获鼠标事件后外层 `mouse_area` 收不到双击。
+    on_double_click: Option<Message>,
     /// 对应 Zed `Button::full_width()`。
     full_width: bool,
 }
@@ -50,6 +54,7 @@ impl<Message: Clone> Button<Message> {
             start_icon: None,
             end_icon: None,
             on_press: on_press.into(),
+            on_double_click: None,
             full_width: false,
         }
     }
@@ -77,6 +82,12 @@ impl<Message: Clone> Button<Message> {
     /// `IconName::ChevronDown` + `IconSize::XSmall`）。
     pub fn end_icon(mut self, icon: IconName) -> Self {
         self.end_icon = Some(icon);
+        self
+    }
+
+    /// 双击按钮时产生的消息。单击仍走 `on_press`。
+    pub fn on_double_click(mut self, message: Message) -> Self {
+        self.on_double_click = Some(message);
         self
     }
 
@@ -128,6 +139,14 @@ impl<Message: Clone> Button<Message> {
                 .into()
         } else {
             content.into()
+        };
+        // 双击必须挂在 button 内容上：button 有 on_press 时会捕获鼠标事件，
+        // 包在 button 外层的 mouse_area 收不到双击。
+        let content = match self.on_double_click {
+            Some(message) => iced::widget::mouse_area(content)
+                .on_double_click(message)
+                .into(),
+            None => content,
         };
         let mut button = button(content);
         if self.full_width {
