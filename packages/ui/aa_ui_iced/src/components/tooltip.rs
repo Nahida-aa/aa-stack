@@ -12,7 +12,9 @@ use iced::Element;
 pub struct Tooltip<'a, Message> {
     content: Element<'a, Message>,
     text: String,
-    /// 快捷键提示（Zed `Tooltip::meta`，渲染成 Small muted 的第二行）。
+    /// 快捷键提示（Zed `Tooltip::key_binding`：与 title 同一行右侧）。
+    key_binding: Option<String>,
+    /// 附加说明（Zed `Tooltip::meta`：Small muted 的第二行）。
     meta: Option<String>,
     /// 默认 false（跟随光标）；true 则锚在目标元素上方。
     anchored: bool,
@@ -23,12 +25,19 @@ impl<'a, Message: Clone + 'a> Tooltip<'a, Message> {
         Self {
             content: content.into(),
             text: text.into(),
+            key_binding: None,
             meta: None,
             anchored: false,
         }
     }
 
-    /// 附加一段快捷键/meta 文字（Zed `Tooltip::meta`）。
+    /// 快捷键提示，与 title 同一行右侧（Zed `Tooltip::for_action` 的键帽位置）。
+    pub fn key_binding(mut self, key: impl Into<String>) -> Self {
+        self.key_binding = Some(key.into());
+        self
+    }
+
+    /// 附加说明文字，单独第二行（Zed `Tooltip::meta`）。
     pub fn meta(mut self, meta: impl Into<String>) -> Self {
         self.meta = Some(meta.into());
         self
@@ -42,7 +51,7 @@ impl<'a, Message: Clone + 'a> Tooltip<'a, Message> {
 
     /// 用给定主题渲染。
     pub fn into_element(self, theme: &'a AppTheme) -> Element<'a, Message> {
-        let bubble = bubble::<Message>(theme, self.text, self.meta);
+        let bubble = bubble::<Message>(theme, self.text, self.key_binding, self.meta);
         if !self.anchored {
             super::cursor_tooltip::CursorTooltip::new(self.content, bubble).into()
         } else {
@@ -67,15 +76,24 @@ impl<'a, Message: Clone + 'a> Tooltip<'a, Message> {
 fn bubble<'a, Message: Clone + 'a>(
     theme: &'a AppTheme,
     text: String,
+    key_binding: Option<String>,
     meta: Option<String>,
 ) -> Element<'a, Message> {
     let colors = theme.colors();
-    // Zed Tooltip::render：title 一行（max_w_72 = 72rem = 1152px），meta 单独一行（Small muted）。
-    let mut content = iced::widget::column![].spacing(4);
-    content = content.push(
+    // Zed Tooltip::render：title + key_binding 同一行（h_flex gap_4=16px），
+    // title 限宽 max_w_72（72rem=1152px），meta 才单独第二行。
+    let mut title_row = iced::widget::row![]
+        .spacing(16)
+        .align_y(iced::Alignment::Center);
+    title_row = title_row.push(
         iced::widget::container(iced::widget::text(text).size(14.).color(colors.text))
             .max_width(1152.0),
     );
+    if let Some(key) = key_binding {
+        title_row = title_row.push(iced::widget::text(key).size(12.).color(colors.text_muted));
+    }
+    let mut content = iced::widget::column![].spacing(4);
+    content = content.push(title_row);
     if let Some(meta) = meta {
         content = content.push(
             iced::widget::container(iced::widget::text(meta).size(12.).color(colors.text_muted))
