@@ -22,6 +22,7 @@ pub mod label;
 pub mod banner;
 pub mod number_field;
 pub mod picker;
+pub mod project_empty_state;
 pub mod scrollable;
 pub mod settings_input_field;
 pub mod switch;
