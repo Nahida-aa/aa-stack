@@ -12,7 +12,7 @@ use iced::widget::{button, container, image};
 use iced::{Alignment, Background, Border, Element, Length};
 
 use super::button::{BUTTON_HEIGHT, BUTTON_PADDING_HORIZONTAL, BUTTON_ROUNDING};
-use super::icon::{IconSize, image_handle};
+use super::icon::{image_handle, IconSize};
 
 /// 图标按钮的悬停底色风格。
 ///
@@ -146,13 +146,20 @@ impl<Message: Clone> IconButton<Message> {
                     (IconButtonStyle::Filled, _) => {
                         Some(iced::Background::Color(colors.element_background))
                     }
-                    (_, _) if self.toggled => {
+                    // 选中态只改前景色（图标色 selected_icon_color），不改背景：
+                    // Zed IconButton::render 在 is_selected 时只设置 icon_color。
+                    (IconButtonStyle::Element, button::Status::Hovered) => {
                         Some(iced::Background::Color(colors.element_background))
                     }
-                    (IconButtonStyle::Element, button::Status::Hovered) => Some(iced::Background::Color(colors.element_background)),
-                    (IconButtonStyle::Element, button::Status::Pressed) => Some(iced::Background::Color(colors.element_active)),
-                    (_, button::Status::Hovered) => Some(iced::Background::Color(colors.ghost_element_hover)),
-                    (_, button::Status::Pressed) => Some(iced::Background::Color(colors.ghost_element_active)),
+                    (IconButtonStyle::Element, button::Status::Pressed) => {
+                        Some(iced::Background::Color(colors.element_active))
+                    }
+                    (_, button::Status::Hovered) => {
+                        Some(iced::Background::Color(colors.ghost_element_hover))
+                    }
+                    (_, button::Status::Pressed) => {
+                        Some(iced::Background::Color(colors.ghost_element_active))
+                    }
                     _ => None,
                 };
                 button::Style {
