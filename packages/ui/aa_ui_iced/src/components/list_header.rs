@@ -96,7 +96,7 @@ impl<'a, Message: Clone + 'a> ListHeader<'a, Message> {
                 .style(IconButtonStyle::Element)
                 .into_element(self.theme);
             // Zed 只有 `+` 有 tooltip；`···` 与折叠箭头都没有。
-            actions = actions.push(tooltip(self.theme, plus, "Start New Agent Thread", true));
+            actions = actions.push(tooltip(self.theme, plus, "Start New Agent Thread"));
         }
         if let Some(message) = self.on_more {
             actions = actions.push(

@@ -14,37 +14,39 @@
 pub mod components;
 
 pub use components::ai::{AgentThreadStatus, ThreadItem};
+pub use components::banner::Banner;
 pub use components::button::{
-    BUTTON_CONTENT_GAP, BUTTON_HEIGHT, BUTTON_PADDING_HORIZONTAL, BUTTON_ROUNDING, Button,
+    Button, BUTTON_CONTENT_GAP, BUTTON_HEIGHT, BUTTON_PADDING_HORIZONTAL, BUTTON_ROUNDING,
 };
+pub use components::circular_progress::{circular_progress, CircularProgress};
 pub use components::context_chip::ContextChip;
-pub use components::circular_progress::{CircularProgress, circular_progress};
-pub use components::divider::{Divider, DividerDirection, divider};
-pub use components::icon::{Icon, IconSize};
-pub use components::label::{Label, LabelSize, buffer_font, label, set_buffer_font};
-pub use components::switch::{Switch, switch};
 pub use components::context_menu::{ContextMenu, ContextMenuEntry};
 pub use components::copy_button::CopyButton;
-pub use components::dropdown::Dropdown;
 pub use components::disclosure::Disclosure;
-pub use components::list_header::ListHeader;
+pub use components::divider::{divider, Divider, DividerDirection};
+pub use components::dropdown::Dropdown;
+pub use components::icon::{Icon, IconSize};
 pub use components::icon_button::{IconButton, IconButtonShape, IconButtonStyle};
 pub use components::keybinding_hint::KeybindingHint;
-pub use components::popover_menu::{PopoverAnchor, PopoverMenu};
-pub use components::message_editor::{MessageEditor, load_fonts, message_editor};
-pub use components::settings_section_header::SettingsSectionHeader;
-pub use components::settings_sub_section::SettingsSubSection;
-pub use components::setting_item::SettingItem;
-pub use components::banner::Banner;
+pub use components::label::{buffer_font, label, set_buffer_font, Label, LabelSize};
+pub use components::list_header::ListHeader;
+pub use components::message_editor::{load_fonts, message_editor, MessageEditor};
 pub use components::number_field::NumberField;
-pub use components::picker::{Picker, font_picker, icon_theme_picker, ollama_model_picker, picker_menu, theme_picker};
+pub use components::picker::{
+    font_picker, icon_theme_picker, ollama_model_picker, picker_menu, theme_picker, Picker,
+};
+pub use components::popover_menu::{PopoverAnchor, PopoverMenu};
 pub use components::project_empty_state::ProjectEmptyState;
 pub use components::scrollable::Scrollable;
+pub use components::setting_item::SettingItem;
 pub use components::settings_input_field::SettingsInputField;
-pub use components::tooltip::{Tooltip, TooltipPosition, tooltip};
-pub use components::toast::{Toast, overlay as toast, overlay as toast_overlay};
-pub use components::tree_view_item::TreeViewItem;
+pub use components::settings_section_header::SettingsSectionHeader;
+pub use components::settings_sub_section::SettingsSubSection;
+pub use components::switch::{switch, Switch};
 pub use components::title_bar::{
-    TitleBar, WindowButtonLayout, WindowControl, CAPTION_GROUP_PADDING, controls_group,
-    controls_group_with_padding, platform_title_bar_height,
+    controls_group, controls_group_with_padding, platform_title_bar_height, TitleBar,
+    WindowButtonLayout, WindowControl, CAPTION_GROUP_PADDING,
 };
+pub use components::toast::{overlay as toast, overlay as toast_overlay, Toast};
+pub use components::tooltip::{tooltip, Tooltip};
+pub use components::tree_view_item::TreeViewItem;
