@@ -129,6 +129,9 @@ impl<'a, Message: Clone + 'a> TooltipPosition<'a, Message> {
         });
         tooltip::Tooltip::new(self.content, label, self.position)
             .gap(6.0) // 气泡与锚点之间留一点空隙（iced-kit 同款）
+            // Zed gpui DEFAULT_TOOLTIP_SHOW_DELAY = 500ms：避免鼠标划过工具栏
+            // 时闪出一串 tooltip。iced 默认 0ms，这里显式对齐。
+            .delay(std::time::Duration::from_millis(500))
             .into()
     }
 }
