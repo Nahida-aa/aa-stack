@@ -78,42 +78,58 @@ pub struct TooltipPosition<'a, Message> {
 impl<'a, Message: Clone + 'a> TooltipPosition<'a, Message> {
     pub fn into_element(self, theme: &'a AppTheme) -> Element<'a, Message> {
         let colors = theme.colors();
-        let mut label_row = iced::widget::row![]
-            .spacing(8)
-            .align_y(iced::Alignment::Center);
-        label_row = label_row.push(
-            iced::widget::text(self.text).size(14.).color(colors.text),
+        // Zed Tooltip::render：v_flex 里 title 一行（max_w_72），meta 单独一行
+        // （Small muted）；title 用 text_ui（14px / colors.text）。
+        // 我们没有 KeyBinding 那一段，所以内容行不需要 justify_between / gap_4。
+        let mut content = iced::widget::column![].spacing(4);
+        content = content.push(
+            iced::widget::container(iced::widget::text(self.text).size(14.).color(colors.text))
+                .max_width(576.0), // Zed max_w_72（72 * 8px）
         );
         if let Some(meta) = self.meta {
-            // Zed Tooltip: meta 是 Small(12px) muted 文字，不是键帽框。
-            label_row = label_row.push(
-                iced::widget::text(meta).size(12.).color(colors.text_muted),
+            content = content.push(
+                iced::widget::container(
+                    iced::widget::text(meta).size(12.).color(colors.text_muted),
+                )
+                .max_width(576.0),
             );
         }
-        let label = iced::widget::container(
-            iced::widget::container(label_row).padding(iced::Padding {
-                // 内部留白：文字不要贴着边框（对称，不产生左上偏移的空白）。
-                top: 8.0,
-                right: 12.0,
-                bottom: 8.0,
-                left: 12.0,
-            }),
-        )
-        .style(move |_| iced::widget::container::Style {
-            background: Some(iced::Background::Color(colors.elevated_surface_background)),
-            border: iced::Border {
-                color: colors.border_variant,
-                width: 1.0,
-                radius: 4.0.into(),
-            },
-            ..iced::widget::container::Style::default()
+        // Zed `tooltip_container`：气泡 py_1(4) / px_2(8)、rounded_lg(8)、
+        // elevation_2（elevated_surface_background + border_variant 1px + 两层阴影）。
+        let bubble = iced::widget::container(content)
+            .padding(iced::Padding {
+                top: 4.0,
+                right: 8.0,
+                bottom: 4.0,
+                left: 8.0,
+            })
+            .style(move |_| iced::widget::container::Style {
+                background: Some(iced::Background::Color(colors.elevated_surface_background)),
+                border: iced::Border {
+                    color: colors.border_variant,
+                    width: 1.0,
+                    radius: 8.0.into(),
+                },
+                shadow: iced::Shadow {
+                    color: iced::Color::from_rgba(0.0, 0.0, 0.0, 0.12),
+                    offset: iced::Vector::new(0.0, 2.0),
+                    blur_radius: 3.0,
+                },
+                ..iced::widget::container::Style::default()
+            });
+        // 外层透明 div 的 pl_2(8) / pt_2p5(10)：让气泡避开鼠标指针，
+        // 不要正好出现在光标下方（Zed tooltip_container 同款）。
+        let label = iced::widget::container(bubble).padding(iced::Padding {
+            top: 10.0,
+            right: 0.0,
+            bottom: 0.0,
+            left: 8.0,
         });
         tooltip::Tooltip::new(self.content, label, self.position)
             .gap(6.0) // 气泡与锚点之间留一点空隙（iced-kit 同款）
             .into()
     }
 }
-
 
 /// 给任意元素挂一个 tooltip（list_header 等组件用）。
 pub fn tooltip<'a, Message: Clone + 'a>(
