@@ -57,10 +57,11 @@ impl<'a, Message: Clone + 'a> ProjectEmptyState<Message> {
             "Choose one of the options below to use the {}",
             self.label
         );
+        // Zed 内层 v_flex 没设 items_center（默认左对齐），但各元素自己处理：
+        // 文案 text_center、按钮 full_width+justify_center、"or" 行铺满。
         let mut content = iced::widget::column![]
             .width(192.0) // Zed w_48
-            .spacing(4.0) // Zed gap_1
-            .align_x(Alignment::Center);
+            .spacing(4.0); // Zed gap_1
         // Zed `.mb_2()`（8px）在文案和第一个按钮之间，叠加 gap_1 后是 12px。
         content = content.push(
             iced::widget::container(
@@ -69,6 +70,8 @@ impl<'a, Message: Clone + 'a> ProjectEmptyState<Message> {
                     .color(colors.text_muted)
                     .into_element(theme),
             )
+            .width(Length::Fill)
+            .center_x(Length::Fill)
             .padding(Padding {
                 bottom: 8.0,
                 ..Padding::ZERO
@@ -92,6 +95,7 @@ impl<'a, Message: Clone + 'a> ProjectEmptyState<Message> {
                     .into_element(theme),
                 Divider::horizontal().color(colors.border).into_element(theme),
             ]
+            .width(Length::Fill) // Zed h_flex 在 192px 列里铺满
             .spacing(8.0) // Zed gap_2
             .align_y(Alignment::Center);
             content = content.push(or_row);

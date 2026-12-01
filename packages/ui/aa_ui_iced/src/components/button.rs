@@ -117,6 +117,18 @@ impl<Message: Clone> Button<Message> {
             content = content.push(icon_svg(icon, false));
         }
 
+        // Zed ButtonLike.full_width() 同时打开 justify_center + text_center：
+        // 按钮撑满后标签必须水平居中，不能留在左边缘。
+        let content: iced::Element<'_, Message> = if self.full_width {
+            iced::widget::container(content)
+                .width(Length::Fill)
+                .height(Length::Fill)
+                .center_x(Length::Fill)
+                .center_y(Length::Fill)
+                .into()
+        } else {
+            content.into()
+        };
         let mut button = button(content);
         if self.full_width {
             button = button.width(Length::Fill);
