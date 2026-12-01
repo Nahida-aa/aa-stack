@@ -1,7 +1,7 @@
 //! 浮层提示 —— 对应 Zed `ui::Tooltip`。
 //!
 //! 默认跟随光标、气泡出现在光标**右下方**（Zed `gpui window.rs:4251` 同款），
-//! 由 [`super::cursor_tooltip::CursorTooltip`] 实现；`follow_cursor(false)` 则
+//! 由 [`super::cursor_tooltip::CursorTooltip`] 实现；`.anchor_to_target()` 则
 //! 退回 iced 内置 tooltip（锚在元素上方）。
 
 use aa_theme_iced::Theme as AppTheme;
@@ -14,8 +14,8 @@ pub struct Tooltip<'a, Message> {
     text: String,
     /// 快捷键提示（Zed `Tooltip::meta`，渲染成 Small muted 的第二行）。
     meta: Option<String>,
-    /// 是否跟随光标（默认 true，Zed 同款；false 用 iced 内置 Top）。
-    follow_cursor: bool,
+    /// 默认 false（跟随光标）；true 则锚在目标元素上方。
+    anchored: bool,
 }
 
 impl<'a, Message: Clone + 'a> Tooltip<'a, Message> {
@@ -24,7 +24,7 @@ impl<'a, Message: Clone + 'a> Tooltip<'a, Message> {
             content: content.into(),
             text: text.into(),
             meta: None,
-            follow_cursor: true,
+            anchored: false,
         }
     }
 
@@ -34,16 +34,16 @@ impl<'a, Message: Clone + 'a> Tooltip<'a, Message> {
         self
     }
 
-    /// 是否跟随光标。默认 true（气泡在光标右下方）；false 则锚在元素上方。
-    pub fn follow_cursor(mut self, follow_cursor: bool) -> Self {
-        self.follow_cursor = follow_cursor;
+    /// 改为锚在目标元素上方（默认跟随光标、出现在光标右下方）。
+    pub fn anchor_to_target(mut self) -> Self {
+        self.anchored = true;
         self
     }
 
     /// 用给定主题渲染。
     pub fn into_element(self, theme: &'a AppTheme) -> Element<'a, Message> {
         let bubble = bubble::<Message>(theme, self.text, self.meta);
-        if self.follow_cursor {
+        if !self.anchored {
             super::cursor_tooltip::CursorTooltip::new(self.content, bubble).into()
         } else {
             // iced 内置 tooltip 锚在元素上方；气泡外再加透明 padding 近似
