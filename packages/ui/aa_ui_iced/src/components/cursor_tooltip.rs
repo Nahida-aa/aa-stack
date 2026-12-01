@@ -108,10 +108,15 @@ where
             let now = Instant::now();
             let cursor_position = cursor.position_over(layout.bounds());
 
+            // 与 iced 0.14 内置 tooltip 的状态机逐分支一致：时间判断必须
+            // 放在 (Hovered, Some) => Open 之前，且 Open 时要 invalidate_layout，
+            // 否则延迟到期后的第一次 RedrawRequested 只留下 Hovered 状态，
+            // 气泡要等下一次鼠标移动才画出来。
             match (*state, cursor_position) {
                 (State::Idle, Some(cursor_position)) => {
                     if self.delay == Duration::ZERO {
                         *state = State::Open { cursor_position };
+                        shell.invalidate_layout();
                     } else {
                         *state = State::Hovered { at: now };
                     }
@@ -120,13 +125,12 @@ where
                 (State::Hovered { .. }, None) => {
                     *state = State::Idle;
                 }
-                (State::Hovered { at, .. }, Some(cursor_position))
-                    if at.elapsed() >= self.delay =>
-                {
-                    *state = State::Open { cursor_position };
-                }
-                (State::Hovered { at, .. }, _) => {
+                (State::Hovered { at, .. }, _) if at.elapsed() < self.delay => {
                     shell.request_redraw_at(now + self.delay - at.elapsed());
+                }
+                (State::Hovered { .. }, Some(cursor_position)) => {
+                    *state = State::Open { cursor_position };
+                    shell.invalidate_layout();
                 }
                 (
                     State::Open {
@@ -139,6 +143,7 @@ where
                 }
                 (State::Open { .. }, None) => {
                     *state = State::Idle;
+                    shell.invalidate_layout();
                     if !matches!(event, Event::Window(window::Event::RedrawRequested(_))) {
                         shell.request_redraw();
                     }
