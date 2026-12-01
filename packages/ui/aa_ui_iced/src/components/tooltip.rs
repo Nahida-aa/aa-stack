@@ -79,48 +79,10 @@ pub struct TooltipPosition<'a, Message> {
 
 impl<'a, Message: Clone + 'a> TooltipPosition<'a, Message> {
     pub fn into_element(self, theme: &'a AppTheme) -> Element<'a, Message> {
-        let colors = theme.colors();
-        // Zed Tooltip::render：v_flex 里 title 一行（max_w_72），meta 单独一行
-        // （Small muted）；title 用 text_ui（14px / colors.text）。
-        // 我们没有 KeyBinding 那一段，所以内容行不需要 justify_between / gap_4。
-        let mut content = iced::widget::column![].spacing(4);
-        content = content.push(
-            iced::widget::container(iced::widget::text(self.text).size(14.).color(colors.text))
-                .max_width(576.0), // Zed max_w_72（72 * 8px）
-        );
-        if let Some(meta) = self.meta {
-            content = content.push(
-                iced::widget::container(
-                    iced::widget::text(meta).size(12.).color(colors.text_muted),
-                )
-                .max_width(576.0),
-            );
-        }
-        // Zed `tooltip_container`：气泡 py_1(4) / px_2(8)、rounded_lg(8)、
-        // elevation_2（elevated_surface_background + border_variant 1px + 两层阴影）。
-        let bubble = iced::widget::container(content)
-            .padding(iced::Padding {
-                top: 4.0,
-                right: 8.0,
-                bottom: 4.0,
-                left: 8.0,
-            })
-            .style(move |_| iced::widget::container::Style {
-                background: Some(iced::Background::Color(colors.elevated_surface_background)),
-                border: iced::Border {
-                    color: colors.border_variant,
-                    width: 1.0,
-                    radius: 8.0.into(),
-                },
-                shadow: iced::Shadow {
-                    color: iced::Color::from_rgba(0.0, 0.0, 0.0, 0.12),
-                    offset: iced::Vector::new(0.0, 2.0),
-                    blur_radius: 3.0,
-                },
-                ..iced::widget::container::Style::default()
-            });
-        // 外层透明 div 的 pl_2(8) / pt_2p5(10)：让气泡避开鼠标指针，
-        // 不要正好出现在光标下方（Zed tooltip_container 同款）。
+        let bubble = bubble(theme, self.text, self.meta);
+        // zed 的 tooltip_container 在光标右下定位后才加 pl_2/pt_2p5 避让；
+        // iced 内置 tooltip 的 Position::Top 锚在按钮上，这里用透明 padding
+        // 近似这个偏移。FollowCursor 路径走 CursorTooltip，气泡自带 cursor+(1,1)。
         let label = iced::widget::container(bubble).padding(iced::Padding {
             top: 10.0,
             right: 0.0,
@@ -136,18 +98,63 @@ impl<'a, Message: Clone + 'a> TooltipPosition<'a, Message> {
     }
 }
 
-/// 给任意元素挂一个 tooltip（list_header 等组件用）。
-/// `follow_cursor` 为 true 时气泡跟随光标（Zed 的 tooltip 同款语义）。
+/// 构造气泡 element（Zed tooltip_container 样式），两种 tooltip 共用。
+fn bubble<'a, Message: Clone + 'a>(
+    theme: &'a AppTheme,
+    text: String,
+    meta: Option<String>,
+) -> Element<'a, Message> {
+    let colors = theme.colors();
+    // Zed Tooltip::render：title 一行（max_w_72），meta 单独一行（Small muted）。
+    let mut content = iced::widget::column![].spacing(4);
+    content = content.push(
+        iced::widget::container(iced::widget::text(text).size(14.).color(colors.text))
+            .max_width(576.0),
+    );
+    if let Some(meta) = meta {
+        content = content.push(
+            iced::widget::container(iced::widget::text(meta).size(12.).color(colors.text_muted))
+                .max_width(576.0),
+        );
+    }
+    iced::widget::container(content)
+        .padding(iced::Padding {
+            top: 4.0,
+            right: 8.0,
+            bottom: 4.0,
+            left: 8.0,
+        })
+        .style(move |_| iced::widget::container::Style {
+            background: Some(iced::Background::Color(colors.elevated_surface_background)),
+            border: iced::Border {
+                color: colors.border_variant,
+                width: 1.0,
+                radius: 8.0.into(),
+            },
+            shadow: iced::Shadow {
+                color: iced::Color::from_rgba(0.0, 0.0, 0.0, 0.12),
+                offset: iced::Vector::new(0.0, 2.0),
+                blur_radius: 3.0,
+            },
+            ..iced::widget::container::Style::default()
+        })
+        .into()
+}
+
+/// 给任意元素挂一个 tooltip。
+/// `follow_cursor` 为 true 时用 [`CursorTooltip`]：气泡出现在光标右下方
+/// （Zed 同款），越界翻转；否则用 iced 内置 tooltip（锚在按钮上方）。
 pub fn tooltip<'a, Message: Clone + 'a>(
     theme: &'a AppTheme,
     content: impl Into<Element<'a, Message>>,
     label: impl Into<String>,
     follow_cursor: bool,
 ) -> Element<'a, Message> {
-    let tooltip = Tooltip::new(content, label);
+    let label = label.into();
     if follow_cursor {
-        tooltip.follow_cursor().into_element(theme)
+        super::cursor_tooltip::CursorTooltip::new(content, bubble::<Message>(theme, label, None))
+            .into()
     } else {
-        tooltip.into_element(theme)
+        Tooltip::new(content, label).into_element(theme)
     }
 }

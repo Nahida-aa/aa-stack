@@ -6,6 +6,7 @@ pub mod context_chip;
 pub mod context_menu;
 pub mod circular_progress;
 pub mod copy_button;
+pub mod cursor_tooltip;
 pub mod divider;
 pub mod dropdown;
 pub mod disclosure;
