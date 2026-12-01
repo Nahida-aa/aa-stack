@@ -70,16 +70,16 @@ fn bubble<'a, Message: Clone + 'a>(
     meta: Option<String>,
 ) -> Element<'a, Message> {
     let colors = theme.colors();
-    // Zed Tooltip::render：title 一行（max_w_72），meta 单独一行（Small muted）。
+    // Zed Tooltip::render：title 一行（max_w_72 = 72rem = 1152px），meta 单独一行（Small muted）。
     let mut content = iced::widget::column![].spacing(4);
     content = content.push(
         iced::widget::container(iced::widget::text(text).size(14.).color(colors.text))
-            .max_width(576.0),
+            .max_width(1152.0),
     );
     if let Some(meta) = meta {
         content = content.push(
             iced::widget::container(iced::widget::text(meta).size(12.).color(colors.text_muted))
-                .max_width(576.0),
+                .max_width(1152.0),
         );
     }
     iced::widget::container(content)
