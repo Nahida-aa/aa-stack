@@ -9,7 +9,7 @@
 //! list row 一样），不通过消息绕回应用状态 —— hover 是技术状态，不归 App 持有。
 
 use aa_theme_iced::Theme as AppTheme;
-use iced::widget::{Space, button, row, text};
+use iced::widget::{button, row, text, Space};
 use iced::{Alignment, Background, Color, Element, Length};
 
 use super::disclosure::Disclosure;
@@ -77,11 +77,11 @@ impl<'a, Message: Clone + 'a> ListHeader<'a, Message> {
         let colors = self.theme.colors();
         let selected = self.selected;
 
-        let mut label_row = row![
-            text(self.label)
-                .size(14.0)
-                .color(if selected { colors.text } else { colors.text_muted }),
-        ]
+        let mut label_row = row![text(self.label).size(14.0).color(if selected {
+            colors.text
+        } else {
+            colors.text_muted
+        }),]
         .spacing(4.0)
         .align_y(Alignment::Center);
         if let Some(expanded) = self.expanded {
@@ -96,26 +96,30 @@ impl<'a, Message: Clone + 'a> ListHeader<'a, Message> {
                 .style(IconButtonStyle::Element)
                 .into_element(self.theme);
             // Zed 只有 `+` 有 tooltip；`···` 与折叠箭头都没有。
-            actions = actions.push(tooltip(self.theme, plus, "Start New Agent Thread"));
+            actions = actions.push(tooltip(self.theme, plus, "Start New Agent Thread", true));
         }
         if let Some(message) = self.on_more {
-            actions = actions.push(IconButton::new(aa_icons::IconName::Ellipsis, message)
-                .icon_size(IconSize::Small)
-                .style(IconButtonStyle::Element)
-                .into_element(self.theme));
+            actions = actions.push(
+                IconButton::new(aa_icons::IconName::Ellipsis, message)
+                    .icon_size(IconSize::Small)
+                    .style(IconButtonStyle::Element)
+                    .into_element(self.theme),
+            );
         }
         let actions: Element<'a, Message> = actions.into();
 
-        let content: Element<'a, Message> = row![
-            label_row,
-            Space::new().width(Length::Fill),
-            actions,
-        ]
-        .height(31.0)
-        .spacing(6.0)
-        .align_y(Alignment::Center)
-        .padding(iced::Padding { top: 0.0, right: 6.0, bottom: 0.0, left: 8.0 })
-        .into();
+        let content: Element<'a, Message> =
+            row![label_row, Space::new().width(Length::Fill), actions,]
+                .height(31.0)
+                .spacing(6.0)
+                .align_y(Alignment::Center)
+                .padding(iced::Padding {
+                    top: 0.0,
+                    right: 6.0,
+                    bottom: 0.0,
+                    left: 8.0,
+                })
+                .into();
 
         // 整行是一个 button：hover 底色直接走 button::Status，和 ThreadItem / iced-kit
         // 的 list row 同款。没有 on_press 时 Status 为 Disabled（不亮）—— 不可点的
@@ -186,9 +190,7 @@ mod tests {
             .y;
         ui.point_at(iced::Point::new(1010.0, y));
         ui.simulate([
-            iced::Event::Mouse(iced::mouse::Event::ButtonPressed(
-                iced::mouse::Button::Left,
-            )),
+            iced::Event::Mouse(iced::mouse::Event::ButtonPressed(iced::mouse::Button::Left)),
             iced::Event::Mouse(iced::mouse::Event::ButtonReleased(
                 iced::mouse::Button::Left,
             )),

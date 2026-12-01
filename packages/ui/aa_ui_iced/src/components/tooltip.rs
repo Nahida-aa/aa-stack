@@ -25,7 +25,8 @@ impl<'a, Message: Clone + 'a> Tooltip<'a, Message> {
         }
     }
 
-    /// tooltip 从光标处向右上方展开（Zed 状态栏左侧按钮的观感）。
+    /// tooltip 跟随光标展开（iced Position::FollowCursor 按光标定位；
+    /// Zed 的 tooltip 也同样跟随鼠标，而非钉在按钮上方）。
     pub fn follow_cursor(mut self) -> Self {
         self.follow_cursor = true;
         self
@@ -55,8 +56,9 @@ impl<'a, Message: Clone + 'a> Tooltip<'a, Message> {
     }
 
     pub fn into_element(self, theme: &'a AppTheme) -> Element<'a, Message> {
-        // 状态栏在窗口底部：Zed tooltip y 翻到上方；左侧按钮 x 保持右移 → 右上。
-        // iced 的 Top 是水平居中（正上方），FollowCursor 才是 cursor.x / cursor.y-height。
+        // Zed 的 tooltip 跟随鼠标（gpui 在 cursor+(1,1) 处定位，空间不足时翻转）；
+        // iced 的 FollowCursor 同样按光标定位（y = cursor.y - height）。
+        // 默认 Top 是相对锚点正上方居中，留给不需要跟随的场景。
         let position = if self.follow_cursor {
             Position::FollowCursor
         } else {
@@ -132,10 +134,17 @@ impl<'a, Message: Clone + 'a> TooltipPosition<'a, Message> {
 }
 
 /// 给任意元素挂一个 tooltip（list_header 等组件用）。
+/// `follow_cursor` 为 true 时气泡跟随光标（Zed 的 tooltip 同款语义）。
 pub fn tooltip<'a, Message: Clone + 'a>(
     theme: &'a AppTheme,
     content: impl Into<Element<'a, Message>>,
     label: impl Into<String>,
+    follow_cursor: bool,
 ) -> Element<'a, Message> {
-    Tooltip::new(content, label).into_element(theme)
+    let tooltip = Tooltip::new(content, label);
+    if follow_cursor {
+        tooltip.follow_cursor().into_element(theme)
+    } else {
+        tooltip.into_element(theme)
+    }
 }
