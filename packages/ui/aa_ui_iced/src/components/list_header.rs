@@ -4,10 +4,13 @@
 //! pr_1p5=6px、标题 14px（非 active 用 `text_muted`）、折叠箭头紧跟标题、
 //! 右侧是 `+` 与 `···` 图标按钮；hover `ghost_element_hover`、选中
 //! `ghost_element_selected`。
+//!
+//! 整行 hover 由外层 `button` 的 `button::Status` 给出（和 `ThreadItem` / iced-kit 的
+//! list row 一样），不通过消息绕回应用状态 —— hover 是技术状态，不归 App 持有。
 
 use aa_theme_iced::Theme as AppTheme;
-use iced::widget::{Space, button, mouse_area, row, text};
-use iced::{Alignment, Element, Length};
+use iced::widget::{Space, button, row, text};
+use iced::{Alignment, Background, Color, Element, Length};
 
 use super::disclosure::Disclosure;
 use super::icon::IconSize;
@@ -20,7 +23,6 @@ pub struct ListHeader<'a, Message> {
     label: String,
     expanded: Option<bool>,
     selected: bool,
-    hovered: bool,
     on_press: Option<Box<dyn Fn() -> Message + 'a>>,
     on_new: Option<Message>,
     on_more: Option<Message>,
@@ -34,7 +36,6 @@ impl<'a, Message: Clone + 'a> ListHeader<'a, Message> {
             label: label.into(),
             expanded: None,
             selected: false,
-            hovered: false,
             on_press: None,
             on_new: None,
             on_more: None,
@@ -53,13 +54,7 @@ impl<'a, Message: Clone + 'a> ListHeader<'a, Message> {
         self
     }
 
-    /// 整行悬停：Zed 的高亮覆盖整行，不只是名字和折叠箭头。
-    pub fn hovered(mut self, hovered: bool) -> Self {
-        self.hovered = hovered;
-        self
-    }
-
-    /// 整行左侧点击（Zed 里就是 toggle collapse）。
+    /// 整行点击（Zed 里就是 toggle collapse）；hover 底色由 `button::Status` 给出。
     pub fn on_press(mut self, handler: impl Fn() -> Message + 'a) -> Self {
         self.on_press = Some(Box::new(handler));
         self
@@ -93,19 +88,7 @@ impl<'a, Message: Clone + 'a> ListHeader<'a, Message> {
             label_row = label_row.push(Disclosure::new(self.theme, expanded).into_element());
         }
 
-        let left: Element<'a, Message> = match self.on_press {
-            Some(handler) => button(label_row)
-                .padding(0)
-                .style(|_, _| button::Style {
-                    background: Some(iced::Color::TRANSPARENT.into()),
-                    ..button::Style::default()
-                })
-                .on_press(handler())
-                .into(),
-            None => label_row.into(),
-        };
-
-        // 右侧按钮区用 mouse_area 吞掉按下，避免触发左侧的折叠。
+        // 右侧 `+` / `···` 是内层 button：它们各自捕获按下，不会触发整行的折叠。
         let mut actions = row![].spacing(1.0);
         if let Some(message) = self.on_new {
             let plus = IconButton::new(aa_icons::IconName::Plus, message)
@@ -121,25 +104,36 @@ impl<'a, Message: Clone + 'a> ListHeader<'a, Message> {
                 .style(IconButtonStyle::Element)
                 .into_element(self.theme));
         }
-        let actions: Element<'a, Message> = mouse_area(actions).into();
+        let actions: Element<'a, Message> = actions.into();
 
-        let hovered = self.hovered;
-        iced::widget::container(
-            row![left, Space::new().width(Length::Fill), actions]
-                .height(31.0)
-                .spacing(6.0)
-                .align_y(Alignment::Center)
-                .padding(iced::Padding { top: 0.0, right: 6.0, bottom: 0.0, left: 8.0 }),
-        )
-        .style(move |_| iced::widget::container::Style {
-            background: Some(if hovered {
-                colors.ghost_element_hover.into()
-            } else {
-                iced::Color::TRANSPARENT.into()
-            }),
-            ..iced::widget::container::Style::default()
-        })
-        .into()
+        let content: Element<'a, Message> = row![
+            label_row,
+            Space::new().width(Length::Fill),
+            actions,
+        ]
+        .height(31.0)
+        .spacing(6.0)
+        .align_y(Alignment::Center)
+        .padding(iced::Padding { top: 0.0, right: 6.0, bottom: 0.0, left: 8.0 })
+        .into();
+
+        // 整行是一个 button：hover 底色直接走 button::Status，和 ThreadItem / iced-kit
+        // 的 list row 同款。没有 on_press 时 Status 为 Disabled（不亮）—— 不可点的
+        // 分组头不该伪装有 hover，也不需要调用方把 hover 消息绕回应用状态。
+        let mut header = button(content)
+            .padding(0)
+            .width(Length::Fill)
+            .style(move |_, status| button::Style {
+                background: Some(Background::Color(match status {
+                    button::Status::Hovered | button::Status::Pressed => colors.ghost_element_hover,
+                    _ => Color::TRANSPARENT,
+                })),
+                ..button::Style::default()
+            });
+        if let Some(handler) = self.on_press {
+            header = header.on_press(handler());
+        }
+        header.into()
     }
 }
 
@@ -171,5 +165,39 @@ mod tests {
         let mut ui = iced_test::simulator(header());
         assert!(ui.find("my-project").is_ok());
         assert!(ui.click("my-project").is_ok());
+        assert_eq!(
+            ui.into_messages().collect::<Vec<_>>(),
+            vec![Message::Toggle],
+            "点行内应发出折叠消息"
+        );
+    }
+
+    #[test]
+    fn clicking_actions_does_not_toggle_the_row() {
+        let mut ui = iced_test::simulator(header());
+        // 右侧 `+`/`···` 是整行 button 的内层 button：它们自己捕获点击，
+        // 不应冒泡成整行的折叠消息。tooltip 文字默认隐藏，按坐标点右端。
+        let y = ui
+            .find("my-project")
+            .expect("找得到标题")
+            .visible_bounds()
+            .expect("标题可见")
+            .center()
+            .y;
+        ui.point_at(iced::Point::new(1010.0, y));
+        ui.simulate([
+            iced::Event::Mouse(iced::mouse::Event::ButtonPressed(
+                iced::mouse::Button::Left,
+            )),
+            iced::Event::Mouse(iced::mouse::Event::ButtonReleased(
+                iced::mouse::Button::Left,
+            )),
+        ]);
+        let messages = ui.into_messages().collect::<Vec<_>>();
+        assert_eq!(messages.len(), 1, "右侧按钮应恰好发一条消息");
+        assert!(
+            matches!(&messages[0], Message::New | Message::More),
+            "点右侧按钮只应发 New/More，不应混进 Toggle: {messages:?}"
+        );
     }
 }

@@ -12,6 +12,11 @@ pub enum DividerDirection {
     Vertical,
 }
 
+/// 同名自由函数：默认水平分隔线（等价于 `Divider::horizontal().into_element(theme)`）。
+pub fn divider<'a, Message: Clone + 'a>(theme: &'a AppTheme) -> Element<'a, Message> {
+    Divider::horizontal().into_element(theme)
+}
+
 /// 1px 分隔线。
 pub struct Divider {
     direction: DividerDirection,

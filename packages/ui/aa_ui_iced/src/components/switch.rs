@@ -4,6 +4,15 @@ use aa_theme_iced::Theme as AppTheme;
 use iced::widget::toggler;
 use iced::Element;
 
+/// 同名自由函数：带切换消息的开关（等价于 `Switch::new(active).on_toggle(msg).into_element(theme)`）。
+pub fn switch<'a, Message: Clone + 'a>(
+    active: bool,
+    on_toggle: Message,
+    theme: &'a AppTheme,
+) -> Element<'a, Message> {
+    Switch::new(active).on_toggle(on_toggle).into_element(theme)
+}
+
 pub struct Switch<Message> {
     active: bool,
     on_toggle: Option<Message>,

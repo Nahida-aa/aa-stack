@@ -32,6 +32,14 @@ use iced::widget::text;
 use iced::{Color, Element, Font};
 use std::sync::OnceLock;
 
+/// 同名自由函数：默认文字标签（等价于 `Label::new(text).into_element(theme)`）。
+pub fn label<'a, Message: Clone + 'a>(
+    text: impl Into<String>,
+    theme: &'a AppTheme,
+) -> Element<'a, Message> {
+    Label::new(text).into_element(theme)
+}
+
 /// 文字标签 —— 对应 Zed `ui::Label`。
 pub struct Label {
     text: String,

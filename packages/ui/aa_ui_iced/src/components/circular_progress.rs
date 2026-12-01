@@ -91,6 +91,7 @@ pub struct CircularProgress {
 }
 
 impl CircularProgress {
+    /// 创建环形进度：当前值、上限、外框边长。
     pub fn new(value: f32, max_value: f32, size: f32) -> Self {
         Self {
             value,
@@ -102,36 +103,43 @@ impl CircularProgress {
         }
     }
 
+    /// 设置当前值。
     pub fn value(mut self, value: f32) -> Self {
         self.value = value;
         self
     }
 
+    /// 设置上限。
     pub fn max_value(mut self, max_value: f32) -> Self {
         self.max_value = max_value;
         self
     }
 
+    /// 设置外框边长（直径）。
     pub fn size(mut self, size: f32) -> Self {
         self.size = size;
         self
     }
 
+    /// 设置环线宽度。
     pub fn stroke_width(mut self, stroke_width: f32) -> Self {
         self.stroke_width = stroke_width;
         self
     }
 
+    /// 设置底环颜色。
     pub fn bg_color(mut self, color: Color) -> Self {
         self.bg_color = color;
         self
     }
 
+    /// 设置进度环颜色。
     pub fn progress_color(mut self, color: Color) -> Self {
         self.progress_color = color;
         self
     }
 
+    /// 转成 iced Element。
     pub fn into_element<'a, Message: 'a>(self) -> Element<'a, Message> {
         let ratio = if self.max_value > 0.0 {
             self.value / self.max_value
