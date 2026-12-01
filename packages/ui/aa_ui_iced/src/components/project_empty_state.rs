@@ -68,6 +68,7 @@ impl<'a, Message: Clone + 'a> ProjectEmptyState<Message> {
                 Label::new(label)
                     .size(LabelSize::Small)
                     .color(colors.text_muted)
+                    .center_text()
                     .into_element(theme),
             )
             .width(Length::Fill)
@@ -80,7 +81,9 @@ impl<'a, Message: Clone + 'a> ProjectEmptyState<Message> {
 
         if let Some(message) = self.on_open_project {
             content = content.push(
+                // Zed Button 未设 label_size，用 Default=14px，比文案的 Small=12px 大。
                 Button::new("Open Project", Some(message))
+                    .label_size(LabelSize::Medium)
                     .full_width()
                     .into_element(theme),
             );
@@ -101,6 +104,7 @@ impl<'a, Message: Clone + 'a> ProjectEmptyState<Message> {
             content = content.push(or_row);
             content = content.push(
                 Button::new("Clone Repository", Some(message))
+                    .label_size(LabelSize::Medium)
                     .full_width()
                     .into_element(theme),
             );

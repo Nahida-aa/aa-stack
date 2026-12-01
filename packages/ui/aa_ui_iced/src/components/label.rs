@@ -46,6 +46,7 @@ pub struct Label {
     size: LabelSize,
     color: Option<Color>,
     buffer_font: bool,
+    center_text: bool,
 }
 
 impl Label {
@@ -55,6 +56,7 @@ impl Label {
             size: LabelSize::default(),
             color: None,
             buffer_font: false,
+            center_text: false,
         }
     }
 
@@ -74,6 +76,12 @@ impl Label {
         self
     }
 
+    /// 文本逐行水平居中（对应 Zed gpui 的 `.text_center()`）。
+    pub fn center_text(mut self) -> Self {
+        self.center_text = true;
+        self
+    }
+
     pub fn into_element<'a, Message: Clone + 'a>(
         self,
         theme: &'a AppTheme,
@@ -82,6 +90,9 @@ impl Label {
         let mut label = text(self.text)
             .size(self.size.pixels())
             .color(self.color.unwrap_or(colors.text));
+        if self.center_text {
+            label = label.align_x(iced::alignment::Horizontal::Center);
+        }
         if self.buffer_font {
             label = label.font(buffer_font());
         }
